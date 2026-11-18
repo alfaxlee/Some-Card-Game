@@ -513,9 +513,9 @@ const defaultCards = [
         name: "召喚gay隊友",
         damage: "0",
         energy: 10,
-        cooldown: 1,
+        cooldown: 2,
         unlockAfterTurns: 0,
-        specialMechanic: "🔒 (尚未開放) gay隊友製作中，此招暫時無效。",
+        specialMechanic: "【召喚】大聲呼喚：「Gay隊友救我！」召喚Gay隊友登場並肩出戰！（雙卡每局各發一招）",
       },
       {
         key: "C",
@@ -548,6 +548,37 @@ const defaultCards = [
       ],
     },
   },
+  {
+    name: "Gay隊友",
+    dikra: "1000000",
+    chakra: "不顯示",
+    health: "9000",
+    hasEnergyMeter: false,
+    hideChakra: true,
+    passive: "神偷摸魚：Gay隊友摸魚成性，體內查克拉不予顯示；在場時「G招」威力大如開車狂撞，施展「0招」必定順手牽羊偷走對手一張手牌！",
+    moves: [
+      {
+        key: "G",
+        name: "如果三角洲可以吃和開車",
+        damage: "3000",
+        energy: 10,
+        cooldown: 0,
+        unlockAfterTurns: 0,
+        isBigMove: true,
+        specialMechanic: "【巨大G招】如果三角洲可以吃和開車！開著三角洲戰車狂暴撞擊對手，造成3000點重創！",
+      },
+      {
+        key: "0",
+        name: "搶你非洲之心",
+        damage: "100",
+        energy: 10,
+        cooldown: 3,
+        unlockAfterTurns: 0,
+        isTinyMove: true,
+        specialMechanic: "【迷你0招・偷對方一張牌】神不知鬼不覺偷走對手一張手牌歸我方所有！並造成100點傷害。",
+      },
+    ],
+  },
 ];
 
 // 規範化卡牌屬性與特殊機制解析（尊重使用者自訂內容，不隨意覆蓋）
@@ -556,6 +587,28 @@ function normalizeCard(card) {
   const isRaiche = card.name && card.name.includes("雷切小弟弟");
   if (isRaiche) {
     card.hasEnergyMeter = true;
+  }
+
+  // Gay隊友機制規範化 (不顯示查克拉、G招大大的、0招小小的)
+  if (card.name && (card.name.includes("Gay隊友") || card.name.includes("gay隊友"))) {
+    card.hideChakra = true;
+    if (!card.passive) {
+      card.passive = "神偷摸魚：Gay隊友摸魚成性，體內查克拉不予顯示；在場時「G招」威力大如開車狂撞，施展「0招」必定順手牽羊偷走對手一張手牌！";
+    }
+    if (Array.isArray(card.moves)) {
+      card.moves.forEach((m) => {
+        if (m.key === "G" || (m.name && m.name.includes("三角洲"))) {
+          m.key = "G";
+          m.isBigMove = true;
+          m.specialMechanic = "【巨大G招】如果三角洲可以吃和開車！開著三角洲戰車狂暴撞擊對手，造成3000點重創！";
+        } else if (m.key === "0" || (m.name && m.name.includes("非洲之心"))) {
+          m.key = "0";
+          m.isTinyMove = true;
+          m.cooldown = 3;
+          m.specialMechanic = "【迷你0招・偷對方一張牌】神不知鬼不覺偷走對手一張手牌歸我方所有！並造成100點傷害。";
+        }
+      });
+    }
   }
 
   // 大迪克機制規範化
@@ -569,8 +622,9 @@ function normalizeCard(card) {
     if (Array.isArray(card.moves)) {
       card.moves.forEach((m) => {
         if (m.name && m.name.includes("召喚")) {
-          m.specialMechanic = "🔒 (尚未開放) gay隊友製作中，此招暫時無效。";
+          m.specialMechanic = "【召喚】大聲呼喚：「Gay隊友救我！」召喚Gay隊友登場並肩出戰！（雙卡每局各發一招）";
           m.damage = "0";
+          m.cooldown = 2;
         } else if (m.name && m.name.includes("壓頂")) {
           m.specialMechanic = "大迪克泰山壓頂！以龐大身軀重重壓制對手，造成5000點重創，並使對手下一招傷害減半。";
           m.cooldown = 1;
@@ -779,8 +833,9 @@ function loadCustomCards() {
           if (Array.isArray(dadikeSaved.moves)) {
             dadikeSaved.moves.forEach((m) => {
               if (m.name && m.name.includes("召喚")) {
-                m.specialMechanic = "🔒 (尚未開放) gay隊友製作中，此招暫時無效。";
+                m.specialMechanic = "【召喚】大聲呼喚：「Gay隊友救我！」召喚Gay隊友登場並肩出戰！（雙卡每局各發一招）";
                 m.damage = "0";
+                m.cooldown = 2;
               } else if (m.name && m.name.includes("壓頂")) {
                 m.specialMechanic = "大迪克泰山壓頂！以龐大身軀重重壓制對手，造成5000點重創，並使對手下一招傷害減半。";
                 m.cooldown = 1;
@@ -791,6 +846,30 @@ function loadCustomCards() {
                 m.specialMechanic = "(絕招) 釋放大迪克無上神威！神聖巨光引發天地劇烈震動，造成15000點極致暴擊重創！存活3局後解鎖。";
                 m.unlockAfterTurns = 3;
                 m.cooldown = 3;
+              }
+            });
+          }
+        }
+
+        // Gay隊友機制修飾與同步（不顯示查克拉、G招大大的、0招小小的）
+        const gayDef = defaultCards.find((c) => c && c.name && (c.name.includes("Gay隊友") || c.name.includes("gay隊友")));
+        let gaySaved = parsed.find((c) => c && c.name && (c.name.includes("Gay隊友") || c.name.includes("gay隊友")));
+        if (!gaySaved && gayDef) {
+          parsed.push(JSON.parse(JSON.stringify(gayDef)));
+        } else if (gaySaved && gayDef) {
+          gaySaved.hideChakra = true;
+          if (!gaySaved.passive) gaySaved.passive = gayDef.passive;
+          if (Array.isArray(gaySaved.moves)) {
+            gaySaved.moves.forEach((m) => {
+              if (m.key === "G" || (m.name && m.name.includes("三角洲"))) {
+                m.key = "G";
+                m.isBigMove = true;
+                m.specialMechanic = "【巨大G招】如果三角洲可以吃和開車！開著三角洲戰車狂暴撞擊對手，造成3000點重創！";
+              } else if (m.key === "0" || (m.name && m.name.includes("非洲之心"))) {
+                m.key = "0";
+                m.isTinyMove = true;
+                m.cooldown = 3;
+                m.specialMechanic = "【迷你0招・偷對方一張牌】神不知鬼不覺偷走對手一張手牌歸我方所有！並造成100點傷害。";
               }
             });
           }
@@ -2101,7 +2180,12 @@ function playCard(index) {
   const dikraEl = document.querySelector("#cardDikra");
   if (dikraEl) dikraEl.textContent = card.dikra;
   const chakraEl = document.querySelector("#cardChakra");
-  if (chakraEl) chakraEl.textContent = card.chakra;
+  if (chakraEl) {
+    chakraEl.textContent = card.chakra;
+    if (chakraEl.parentElement) {
+      chakraEl.parentElement.style.display = (card.hideChakra || (card.name && card.name.includes("Gay隊友"))) ? "none" : "";
+    }
+  }
   const defEl = document.querySelector("#cardDefense");
   if (defEl) defEl.textContent = playerStatus.defense;
   const hpEl = document.querySelector("#cardHealth");
@@ -2233,7 +2317,12 @@ function playOpponentNextCard() {
   const oppDikraEl = document.querySelector("#opponentDikra");
   if (oppDikraEl) oppDikraEl.textContent = opponentActiveCard.dikra;
   const oppChakraEl = document.querySelector("#opponentChakra");
-  if (oppChakraEl) oppChakraEl.textContent = opponentActiveCard.chakra;
+  if (oppChakraEl) {
+    oppChakraEl.textContent = opponentActiveCard.chakra;
+    if (oppChakraEl.parentElement) {
+      oppChakraEl.parentElement.style.display = (opponentActiveCard.hideChakra || (opponentActiveCard.name && opponentActiveCard.name.includes("Gay隊友"))) ? "none" : "";
+    }
+  }
   const oppDefEl = document.querySelector("#opponentDefense");
   if (oppDefEl) oppDefEl.textContent = opponentStatus.defense;
   const oppHpEl = document.querySelector("#opponentHealth");
@@ -2586,7 +2675,13 @@ function updateBattleCardsVisual() {
         }
         if (cardSecondHealth) cardSecondHealth.textContent = `${playerStackedHP} / ${playerStackedMaxHP}`;
         if (cardSecondDikra) cardSecondDikra.textContent = playerStackedCard.dikra || "0";
-        if (cardSecondChakra) cardSecondChakra.textContent = playerStackedCard.chakra || "0";
+        if (cardSecondChakra) {
+          cardSecondChakra.textContent = playerStackedCard.chakra || "0";
+          if (cardSecondChakra.parentElement) {
+            const isHide2 = Boolean(playerStackedCard.hideChakra || (playerStackedCard.name && playerStackedCard.name.includes("Gay隊友")));
+            cardSecondChakra.parentElement.style.display = isHide2 ? "none" : "";
+          }
+        }
         if (playerSecondDefense) playerSecondDefense.textContent = "0";
         if (cardSecondPassive) cardSecondPassive.textContent = playerStackedCard.passive || "";
       }
@@ -2715,6 +2810,11 @@ function updateBattleCardsVisual() {
     if (passiveEl) {
       passiveEl.textContent = activePlayerCard.passive || "";
     }
+    const chakraEl = document.querySelector("#cardChakra");
+    if (chakraEl && chakraEl.parentElement) {
+      const isPlayerHide = Boolean(activePlayerCard && (activePlayerCard.hideChakra || (activePlayerCard.name && activePlayerCard.name.includes("Gay隊友"))));
+      chakraEl.parentElement.style.display = isPlayerHide ? "none" : "";
+    }
   }
 
   // 對手戰鬥牌面板
@@ -2744,7 +2844,13 @@ function updateBattleCardsVisual() {
         if (opponentSecondCardName) opponentSecondCardName.textContent = opponentStackedCard.name;
         if (opponentSecondHealth) opponentSecondHealth.textContent = `${opponentStackedHP} / ${opponentStackedMaxHP}`;
         if (opponentSecondDikra) opponentSecondDikra.textContent = opponentStackedCard.dikra || "0";
-        if (opponentSecondChakra) opponentSecondChakra.textContent = opponentStackedCard.chakra || "0";
+        if (opponentSecondChakra) {
+          opponentSecondChakra.textContent = opponentStackedCard.chakra || "0";
+          if (opponentSecondChakra.parentElement) {
+            const isOppHide2 = Boolean(opponentStackedCard.hideChakra || (opponentStackedCard.name && opponentStackedCard.name.includes("Gay隊友")));
+            opponentSecondChakra.parentElement.style.display = isOppHide2 ? "none" : "";
+          }
+        }
         if (opponentSecondDefense) opponentSecondDefense.textContent = "0";
         if (opponentSecondPassive) opponentSecondPassive.textContent = opponentStackedCard.passive || "";
       }
@@ -2777,6 +2883,11 @@ function updateBattleCardsVisual() {
     const oppNameEl = document.querySelector("#opponentCardName");
     if (oppNameEl) {
       oppNameEl.textContent = opponentActiveCard.name;
+    }
+    const oppChakraEl = document.querySelector("#opponentChakra");
+    if (oppChakraEl && oppChakraEl.parentElement) {
+      const isOppHide = Boolean(opponentActiveCard && (opponentActiveCard.hideChakra || (opponentActiveCard.name && opponentActiveCard.name.includes("Gay隊友"))));
+      oppChakraEl.parentElement.style.display = isOppHide ? "none" : "";
     }
     const oppHpEl = document.querySelector("#opponentHealth");
     if (oppHpEl) {
@@ -3213,13 +3324,18 @@ function renderMoves() {
   playerMoves.forEach((move) => {
     const button = document.createElement("button");
     const isUltimateDrive = move.name.includes("DRIVE") || move.key === "一起";
-    button.className = `move-button${isUltimateDrive ? " ultimate-drive-button" : ""}`;
+    const isBig = move.isBigMove || move.key === "G" || (move.name && move.name.includes("三角洲"));
+    const isTiny = move.isTinyMove || move.key === "0" || (move.name && move.name.includes("非洲之心"));
+    let extraClass = "";
+    if (isUltimateDrive) extraClass += " ultimate-drive-button";
+    if (isBig) extraClass += " move-btn-giant";
+    if (isTiny) extraClass += " move-btn-tiny";
+    button.className = `move-button${extraClass}`;
     button.type = "button";
 
     const isM1 = move.key === "M1" || move.key === "M1招" || (move.name && move.name.includes("靠近"));
     const isGeilaoLocked = isPlayerGeilao && !playerGeilaoApproached && !isM1;
     const isSurvivalLocked = !isM1 && move.unlockRemaining > 0;
-    const isGaySummonDisabled = move.name && move.name.includes("召喚gay隊友");
 
     let isActed = false;
     let targetContainer = moveList;
@@ -3235,8 +3351,6 @@ function renderMoves() {
     let lockTag = "";
     if (isActed) {
       lockTag = ` <span class="cd-tag">✅ 本局已出招</span>`;
-    } else if (isGaySummonDisabled) {
-      lockTag = ` <span class="lock-tag">🔒 (尚未開放/無效)</span>`;
     } else if (isSurvivalLocked && isGeilaoLocked) {
       lockTag = ` <span class="lock-tag">🔒 需先出 M1（且在場存活剩餘 ${move.unlockRemaining} 局）</span>`;
     } else if (isSurvivalLocked) {
@@ -3285,7 +3399,7 @@ function renderMoves() {
     }
     if (isActed) return false;
     const isGaySummon = move.name && move.name.includes("召喚gay隊友");
-    if (isGaySummon) return false; // gay隊友尚未開放，不視為可推進之有效招式
+    if (isGaySummon && playerStackedCard) return false; // 若副位已有卡牌，召喚不可再出
     const isM1 = move.key === "M1" || move.key === "M1招" || (move.name && move.name.includes("靠近"));
     const isGeilaoLocked = isPlayerGeilao && !playerGeilaoApproached && !isM1;
     const lockRemaining = Math.max(move.cooldownRemaining || 0, isM1 ? 0 : (move.unlockRemaining || 0));
@@ -3352,17 +3466,21 @@ function renderOpponentMoves() {
 
   opponentMoves.forEach((move) => {
     const item = document.createElement("div");
-    item.className = "move-button library-move";
+    const isUltimateDrive = move.name && (move.name.includes("DRIVE") || move.key === "一起");
+    const isBig = move.isBigMove || move.key === "G" || (move.name && move.name.includes("三角洲"));
+    const isTiny = move.isTinyMove || move.key === "0" || (move.name && move.name.includes("非洲之心"));
+    let extraClass = "";
+    if (isUltimateDrive) extraClass += " ultimate-drive-button";
+    if (isBig) extraClass += " move-btn-giant";
+    if (isTiny) extraClass += " move-btn-tiny";
+    item.className = `move-button library-move${extraClass}`;
 
     const isM1 = move.key === "M1" || move.key === "M1招" || (move.name && move.name.includes("靠近"));
     const isGeilaoLocked = isOppGeilao && !opponentGeilaoApproached && !isM1;
     const isSurvivalLocked = !isM1 && move.unlockRemaining > 0;
-    const isGaySummonDisabled = move.name && move.name.includes("召喚gay隊友");
 
     let lockTag = "";
-    if (isGaySummonDisabled) {
-      lockTag = ` <span class="lock-tag">🔒 (尚未開放/無效)</span>`;
-    } else if (isSurvivalLocked && isGeilaoLocked) {
+    if (isSurvivalLocked && isGeilaoLocked) {
       lockTag = ` <span class="lock-tag">🔒 需先出 M1（且在場存活剩餘 ${move.unlockRemaining} 局）</span>`;
     } else if (isSurvivalLocked) {
       lockTag = ` <span class="lock-tag">🔒 存活剩餘 ${move.unlockRemaining} 局解鎖</span>`;
@@ -3415,13 +3533,6 @@ function useMove(selectedMove) {
       updateTurnBadge(`⚠️【${activePlayerCard.name}】本回合已出過招！請由另一張牌出招！`);
       return;
     }
-  }
-
-  // 大迪克：召喚gay隊友 尚未做出來，設為無效
-  if (selectedMove.name && selectedMove.name.includes("召喚gay隊友")) {
-    triggerScreenShake();
-    updateTurnBadge("🔒⚠️【召喚gay隊友】目前尚未製作完成，此招暫時無效！請選擇其他招式！");
-    return;
   }
 
   const isM1Move = selectedMove.key === "M1" || selectedMove.key === "M1招" || (selectedMove.name && selectedMove.name.includes("靠近"));
@@ -3907,6 +4018,83 @@ function executePlayerMove(selectedMove) {
     }
   }
 
+  // 大迪克 特殊招式機制 (玩家施展，包含召喚 Gay隊友)
+  const isPlayerDadike = (activePlayerCard && activePlayerCard.name && activePlayerCard.name.includes("大迪克")) ||
+    (playerStackedCard && playerStackedCard.name && playerStackedCard.name.includes("大迪克"));
+  const isGaySummonMove = selectedMove.name && selectedMove.name.includes("召喚gay隊友");
+
+  if (isPlayerDadike || isGaySummonMove) {
+    if (isGaySummonMove) {
+      if (playerStackedCard) {
+        updateTurnBadge("👬✨【大迪克】Gay隊友已在場並肩出戰！造成 0 傷害！");
+      } else {
+        const isGayCard = (c) => c && c.name && (c.name.includes("Gay隊友") || c.name.includes("gay隊友"));
+        const oppGayIdx = opponentHandCards.findIndex(isGayCard);
+        if (oppGayIdx !== -1) opponentHandCards.splice(oppGayIdx, 1);
+        const myGayIdx = playerHandCards.findIndex(isGayCard);
+        if (myGayIdx !== -1) playerHandCards.splice(myGayIdx, 1);
+
+        const gayDef = defaultCards.find(isGayCard) || cards.find(isGayCard);
+        if (gayDef) {
+          const summonedGay = JSON.parse(JSON.stringify(gayDef));
+          summonedGay.health = String(summonedGay.health || "9000");
+          summonedGay.hideChakra = true;
+
+          playerStackedCard = summonedGay;
+          playerStackedMaxHP = 9000;
+          playerStackedHP = 9000;
+
+          playerMoves = createStackedBattleMoves(activePlayerCard, playerStackedCard);
+
+          playerDualActions.card1Done = true;
+          playerDualActions.card2Done = false;
+
+          updateBattleCardsVisual();
+          renderHand();
+          renderOpponentHand();
+          renderMoves();
+          updateDeckCounts();
+          triggerScreenShake();
+          updateTurnBadge("👬✨【大迪克】大聲呼喚：「Gay隊友救我！」Gay隊友（血量 9000，不顯示查克拉）強勢登場並列出戰！兩張牌皆在場上！輪到【Gay隊友】出招！（雙卡每局各發一招）");
+        }
+      }
+    } else if (selectedMove.name && selectedMove.name.includes("大迪克壓頂")) {
+      opponentStatus.damageHalf = true;
+      triggerScreenShake();
+      updateTurnBadge(`🐘💥【大迪克】泰山壓頂重重壓制對手！造成 ${damage} 點重創！使對手下一招傷害減半！`);
+    } else if (selectedMove.name && selectedMove.name.includes("大迪克敲擊")) {
+      triggerScreenShake();
+      updateTurnBadge(`💥【大迪克】揮動巨大迪克迎頭重擊！造成 ${damage} 點沉重打擊！`);
+    } else if (selectedMove.name && selectedMove.name.includes("大迪克神威")) {
+      triggerScreenShake();
+      updateTurnBadge(`⚡🌟【大迪克】釋放無上神威！神聖巨光引發天地劇烈震動！造成 ${damage} 點極致暴擊重創！`);
+    }
+  }
+
+  // Gay隊友 特殊招式機制 (玩家施展：G招開車撞擊、0招偷對方一張牌)
+  const isPlayerGay = (activePlayerCard && (activePlayerCard.name.includes("Gay隊友") || activePlayerCard.name.includes("gay隊友"))) ||
+    (playerStackedCard && (playerStackedCard.name.includes("Gay隊友") || playerStackedCard.name.includes("gay隊友")));
+
+  if (isPlayerGay) {
+    if (selectedMove.key === "G" || (selectedMove.name && selectedMove.name.includes("三角洲"))) {
+      triggerScreenShake();
+      updateTurnBadge(`🚗💥💥💥【Gay隊友】開動巨大三角洲戰車【如果三角洲可以吃和開車】！狂暴衝撞對手！造成 ${damage} (3000) 點重創！`);
+    } else if (selectedMove.key === "0" || (selectedMove.name && selectedMove.name.includes("非洲之心"))) {
+      triggerScreenShake();
+      if (opponentHandCards && opponentHandCards.length > 0) {
+        const randIdx = Math.floor(Math.random() * opponentHandCards.length);
+        const stolenCard = opponentHandCards.splice(randIdx, 1)[0];
+        playerHandCards.push(stolenCard);
+        renderHand();
+        renderOpponentHand();
+        updateDeckCounts();
+        updateTurnBadge(`🃏💨🤏【Gay隊友】施展迷你0招【搶你非洲之心】！偷走對手一張手牌【${stolenCard.name}】歸我方所有！並造成 ${damage} (100) 點傷害！`);
+      } else {
+        updateTurnBadge(`🃏💨🤏【Gay隊友】施展迷你0招【搶你非洲之心】！對手手牌已空未偷到手牌，但造成了 ${damage} (100) 點傷害！`);
+      }
+    }
+  }
+
   // 判斷是否為「切換人格騙術色誘」或「往你嘴裡塞迪克」招式（對手停止發招一局，施招者連續出招）
   const isCharm = selectedMove.name === "切換人格騙術色誘" ||
     selectedMove.name === "往你嘴裡塞迪克" ||
@@ -4099,7 +4287,7 @@ function opponentTurn() {
 
   const isOppGeilao = opponentActiveCard && (opponentActiveCard.name.includes("給佬") || opponentActiveCard.name.includes("姜敦硯"));
   let availableMoves = opponentMoves.filter((m) => {
-    if (m.name && m.name.includes("召喚gay隊友")) return false; // gay隊友尚未開放，電腦不出此招
+    if (m.name && m.name.includes("召喚gay隊友") && opponentStackedCard) return false; // 若已有副位卡牌，電腦不再重複召喚
     if (m.cooldownRemaining > 0) return false;
     const isM1 = m.key === "M1" || m.key === "M1招" || (m.name && m.name.includes("靠近"));
     if (isM1) return true;
@@ -4164,10 +4352,38 @@ function opponentTurn() {
 
 function executeOpponentMove(move) {
   if (move) {
-    // 電腦大迪克防呆：若施展未開放之召喚gay隊友
+    // 電腦大迪克召喚 Gay隊友
     if (move.name && move.name.includes("召喚gay隊友")) {
-      updateTurnBadge("🔒⚠️ 對手【大迪克】嘗試施展【召喚gay隊友】...但 gay 隊友目前尚未製作完成，召喚無效！無事發生！");
-      move.cooldownRemaining = 1;
+      if (opponentStackedCard) {
+        updateTurnBadge("👬✨ 對手【大迪克】Gay隊友已在場並肩出戰！造成 0 點傷害。");
+      } else {
+        const isGayCard = (c) => c && c.name && (c.name.includes("Gay隊友") || c.name.includes("gay隊友"));
+        const myGayIdx = playerHandCards.findIndex(isGayCard);
+        if (myGayIdx !== -1) playerHandCards.splice(myGayIdx, 1);
+        const oppGayIdx = opponentHandCards.findIndex(isGayCard);
+        if (oppGayIdx !== -1) opponentHandCards.splice(oppGayIdx, 1);
+
+        const gayDef = defaultCards.find(isGayCard) || cards.find(isGayCard);
+        if (gayDef) {
+          const oppSummonedGay = JSON.parse(JSON.stringify(gayDef));
+          oppSummonedGay.health = String(oppSummonedGay.health || "9000");
+          oppSummonedGay.hideChakra = true;
+
+          opponentStackedCard = oppSummonedGay;
+          opponentStackedMaxHP = 9000;
+          opponentStackedHP = 9000;
+
+          opponentMoves = createStackedBattleMoves(opponentActiveCard, opponentStackedCard);
+          updateBattleCardsVisual();
+          renderHand();
+          renderOpponentHand();
+          renderOpponentMoves();
+          updateDeckCounts();
+          triggerScreenShake();
+          updateTurnBadge("👬✨ 對手【大迪克】大聲呼喚：「Gay隊友救我！」Gay隊友（血量 9000，不顯示查克拉）登場並肩出戰！（雙卡每局各發一招）");
+        }
+      }
+      move.cooldownRemaining = 2;
       move.justUsed = true;
       if (starter === "player") decrementCooldowns();
       currentTurn = "player";
@@ -4625,6 +4841,22 @@ function executeOpponentMove(move) {
     } else if (move.name && move.name.includes("大迪克神威")) {
       triggerScreenShake();
       updateTurnBadge(`⚡🌟 對手【大迪克】釋放【大迪克神威】！天地劇烈震動！造成 ${damage} 點毀滅性暴擊重創！`);
+    } else if (move.key === "G" || (move.name && move.name.includes("三角洲"))) {
+      triggerScreenShake();
+      updateTurnBadge(`🚗💥💥💥 對手【Gay隊友】開動巨大戰車【如果三角洲可以吃和開車】！造成 ${damage} (3000) 點狂暴重創！`);
+    } else if (move.key === "0" || (move.name && move.name.includes("非洲之心"))) {
+      triggerScreenShake();
+      if (playerHandCards && playerHandCards.length > 0) {
+        const randIdx = Math.floor(Math.random() * playerHandCards.length);
+        const stolenCard = playerHandCards.splice(randIdx, 1)[0];
+        opponentHandCards.push(stolenCard);
+        renderHand();
+        renderOpponentHand();
+        updateDeckCounts();
+        updateTurnBadge(`🃏💨🤏 對手【Gay隊友】施展迷你0招【搶你非洲之心】！偷走了我方一張手牌【${stolenCard.name}】！並造成 ${damage} (100) 點傷害！`);
+      } else {
+        updateTurnBadge(`🃏💨🤏 對手【Gay隊友】施展迷你0招【搶你非洲之心】！我方手牌已空未被偷牌，受到 ${damage} (100) 點傷害！`);
+      }
     } else if (move.name && move.name.includes("迪克拉繼承者之力")) {
       opponentDiFlashActive = true;
       triggerScreenShake();
@@ -5768,7 +6000,13 @@ function updateLivePreview() {
   const sideLabel = (previewShowingBack && hasBack) ? " [背面形態]" : "";
   if (previewCardName) previewCardName.textContent = (targetCard.name || "未命名卡牌") + sideLabel;
   if (previewDikra) previewDikra.textContent = targetCard.dikra || "-";
-  if (previewChakra) previewChakra.textContent = targetCard.chakra || "-";
+  if (previewChakra) {
+    previewChakra.textContent = targetCard.chakra || "-";
+    if (previewChakra.parentElement) {
+      const isHide = Boolean(targetCard.hideChakra || (targetCard.name && targetCard.name.includes("Gay隊友")));
+      previewChakra.parentElement.style.display = isHide ? "none" : "";
+    }
+  }
   if (previewHealth) previewHealth.textContent = targetCard.health || "-";
   if (previewPassive) previewPassive.textContent = targetCard.passive || "";
 
@@ -5813,7 +6051,13 @@ function updateLivePreview() {
     moves.forEach((move) => {
       const item = document.createElement("div");
       const isUltimateDrive = move.name.includes("DRIVE") || move.key === "一起";
-      item.className = `move-button library-move${isUltimateDrive ? " ultimate-drive-button" : ""}`;
+      const isBig = move.isBigMove || move.key === "G" || (move.name && move.name.includes("三角洲"));
+      const isTiny = move.isTinyMove || move.key === "0" || (move.name && move.name.includes("非洲之心"));
+      let extraClass = "";
+      if (isUltimateDrive) extraClass += " ultimate-drive-button";
+      if (isBig) extraClass += " move-btn-giant";
+      if (isTiny) extraClass += " move-btn-tiny";
+      item.className = `move-button library-move${extraClass}`;
       const specialTag = move.specialMechanic ? ` <span style="color:#ffe28a; font-size:0.75rem;">[${move.specialMechanic}]</span>` : "";
       const cdTag = move.cooldown ? ` (CD: ${move.cooldown})` : " (無CD)";
       item.innerHTML = `<span>${move.key}：${move.name}${cdTag}${specialTag}</span><span class="move-energy">${move.damage}</span>`;

@@ -554,9 +554,9 @@
         "name": "召喚gay隊友",
         "damage": "0",
         "energy": 10,
-        "cooldown": 1,
+        "cooldown": 2,
         "unlockAfterTurns": 0,
-        "specialMechanic": "🔒 (尚未開放) gay隊友製作中，此招暫時無效。"
+        "specialMechanic": "【召喚】大聲呼喚：「Gay隊友救我！」召喚Gay隊友登場並肩出戰！（雙卡每局各發一招）"
       },
       {
         "key": "C",
@@ -588,5 +588,36 @@
         }
       ]
     }
+  },
+  {
+    "name": "Gay隊友",
+    "dikra": "1000000",
+    "chakra": "不顯示",
+    "health": "9000",
+    "hasEnergyMeter": false,
+    "hideChakra": true,
+    "passive": "神偷摸魚：Gay隊友摸魚成性，體內查克拉不予顯示；在場時「G招」威力大如開車狂撞，施展「0招」必定順手牽羊偷走對手一張手牌！",
+    "moves": [
+      {
+        "key": "G",
+        "name": "如果三角洲可以吃和開車",
+        "damage": "3000",
+        "energy": 10,
+        "cooldown": 0,
+        "unlockAfterTurns": 0,
+        "isBigMove": true,
+        "specialMechanic": "【巨大G招】如果三角洲可以吃和開車！開著三角洲戰車狂暴撞擊對手，造成3000點重創！"
+      },
+      {
+        "key": "0",
+        "name": "搶你非洲之心",
+        "damage": "100",
+        "energy": 10,
+        "cooldown": 3,
+        "unlockAfterTurns": 0,
+        "isTinyMove": true,
+        "specialMechanic": "【迷你0招・偷對方一張牌】神不知鬼不覺偷走對手一張手牌歸我方所有！並造成100點傷害。"
+      }
+    ]
   }
 ]

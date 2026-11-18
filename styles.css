@@ -3870,3 +3870,85 @@ body.screen-noise-active::after {
   line-height: 1.35;
   pointer-events: none;
 }
+
+/* ========================================================
+   Gay隊友 專屬招式按鈕樣式 (G招大大的、0招小小的)
+   ======================================================== */
+.move-button.move-btn-giant {
+  min-height: 5.2rem !important;
+  padding: 0.9rem 1.2rem !important;
+  font-size: 1.15rem !important;
+  font-weight: 800 !important;
+  border: 2.5px solid #ffd700 !important;
+  border-radius: 12px !important;
+  background: linear-gradient(135deg, rgba(255, 177, 0, 0.35) 0%, rgba(255, 107, 107, 0.45) 50%, rgba(112, 161, 255, 0.35) 100%) !important;
+  box-shadow: 0 0 18px rgba(255, 215, 0, 0.55), inset 0 0 14px rgba(255, 255, 255, 0.25) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+  margin-bottom: 0.6rem !important;
+}
+
+.move-button.move-btn-giant span:first-child {
+  font-size: 1.18rem !important;
+  font-weight: 900 !important;
+  color: #fff9e6 !important;
+  text-shadow: 0 0 8px rgba(255, 215, 0, 0.8), 0 2px 4px rgba(0, 0, 0, 0.8) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.4rem !important;
+}
+
+.move-button.move-btn-giant .move-energy {
+  font-size: 1.35rem !important;
+  font-weight: 950 !important;
+  color: #fffa65 !important;
+  text-shadow: 0 0 10px #ff9f1a, 0 0 20px #ff3838 !important;
+  letter-spacing: 0.05em !important;
+}
+
+.move-button.move-btn-giant:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.02) !important;
+  border-color: #ffffff !important;
+  box-shadow: 0 0 28px rgba(255, 215, 0, 0.85), inset 0 0 20px rgba(255, 255, 255, 0.5) !important;
+  background: linear-gradient(135deg, rgba(255, 177, 0, 0.5) 0%, rgba(255, 71, 87, 0.6) 50%, rgba(30, 144, 255, 0.5) 100%) !important;
+}
+
+.move-button.move-btn-tiny {
+  min-height: 1.85rem !important;
+  max-width: 260px !important;
+  padding: 0.2rem 0.65rem !important;
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  border: 1px dashed rgba(162, 155, 254, 0.7) !important;
+  border-radius: 999px !important;
+  background: rgba(45, 52, 54, 0.75) !important;
+  box-shadow: 0 0 6px rgba(108, 92, 231, 0.3) !important;
+  align-self: flex-start !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 0.4rem !important;
+  opacity: 0.9 !important;
+  transition: all 0.2s ease !important;
+}
+
+.move-button.move-btn-tiny span:first-child {
+  font-size: 0.72rem !important;
+  color: #dfe6e9 !important;
+}
+
+.move-button.move-btn-tiny .move-energy {
+  font-size: 0.7rem !important;
+  color: #a29bfe !important;
+}
+
+.move-button.move-btn-tiny:hover:not(:disabled) {
+  opacity: 1 !important;
+  transform: scale(1.04) !important;
+  border-style: solid !important;
+  border-color: #a29bfe !important;
+  background: rgba(108, 92, 231, 0.3) !important;
+  box-shadow: 0 0 10px rgba(162, 155, 254, 0.6) !important;
+}
