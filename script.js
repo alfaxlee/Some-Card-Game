@@ -483,30 +483,71 @@ const defaultCards = [
     },
   },
   {
+    name: "黃楷程X大迪克XGay隊友",
+    dikra: "3合1",
+    chakra: "無限",
+    health: "無限",
+    hasEnergyMeter: false,
+    passive: "三人合體：只需黃楷程、大迪克、Gay隊友三張即可翻面！對上其他合體牌進入剪刀石頭布對決（勝率1/3）！",
+    members: ["黃楷程", "大迪克", "Gay隊友"],
+    moves: [
+      {
+        key: "G",
+        name: "G招絕招",
+        damage: "無限",
+        energy: 10,
+        cooldown: 0,
+        unlockAfterTurns: 0,
+        isRedText: true,
+        specialMechanic: "【紅字絕招】G招是個絕招！對上其他合體牌進入剪刀石頭布對決（勝率1/3）！",
+      },
+    ],
+    backCard: {
+      name: "黃楷程X大迪克XGay隊友 (背面)",
+      dikra: "3合1覺醒",
+      chakra: "無限",
+      health: "無限",
+      hasEnergyMeter: false,
+      passive: "三人覺醒：使出招式時，AW-PP、HErection、M249、Beehive 旋轉飛向對手並引發黃色華麗爆炸！",
+      moves: [
+        {
+          key: "G",
+          name: "四連裝旋轉轟炸",
+          damage: "無限",
+          energy: 10,
+          cooldown: 0,
+          unlockAfterTurns: 0,
+          isRedText: true,
+          specialMechanic: "【紅字絕招】AW-PP.jpg、HErection.jpg、M249.jpg、Beehive.jpg 一邊旋轉一邊飛往對手卡牌，引發黃色華麗爆炸！",
+        },
+      ],
+    },
+  },
+  {
     name: "大迪克",
-    dikra: "0",
-    chakra: "450",
-    health: "45000",
+    dikra: "∞",
+    chakra: "0",
+    health: "10000",
     hasEnergyMeter: false,
     passive: "大迪克氣場：全隊伍傷害提升20%！大迪克在場時，隊伍所有輸出增加20%，且自身受到的傷害降低15%。",
     moves: [
       {
         key: "M1",
-        name: "大迪克敲擊",
-        damage: "1500",
+        name: "真屌切",
+        damage: "5000",
         energy: 10,
-        cooldown: 0,
+        cooldown: 2,
         unlockAfterTurns: 0,
-        specialMechanic: "揮動巨大迪克迎頭重擊對手，造成1500點沉重打擊。",
+        specialMechanic: "揮動神聖大迪克！施展真屌切造成5000點巨大物理斬擊重創！",
       },
       {
         key: "Z",
-        name: "大迪克壓頂",
-        damage: "5000",
-        energy: 10,
-        cooldown: 1,
+        name: "舊電腦之力",
+        damage: "40",
+        energy: 25,
+        cooldown: 2,
         unlockAfterTurns: 0,
-        specialMechanic: "大迪克泰山壓頂！以龐大身軀重重壓制對手，造成5000點重創，並使對手下一招傷害減半。",
+        specialMechanic: "讓對方電腦卡爆五秒，五秒內所有螢幕顯示皆會延遲兩秒",
       },
       {
         key: "X",
@@ -519,19 +560,37 @@ const defaultCards = [
       },
       {
         key: "C",
-        name: "大迪克神威",
-        damage: "15000",
+        name: "撞死賽伊德",
+        damage: "7000",
         energy: 10,
         cooldown: 3,
-        unlockAfterTurns: 3,
-        specialMechanic: "(絕招) 釋放大迪克無上神威！神聖巨光引發天地劇烈震動，造成15000點極致暴擊重創！存活3局後解鎖。",
+        unlockAfterTurns: 1,
+        specialMechanic: "存活兩局後解鎖，開車將賽伊德狂暴撞飛！造成7000點重創！",
+      },
+      {
+        key: "V",
+        name: "大叫「干你娘」VS豆豆",
+        damage: "15000",
+        energy: 10,
+        cooldown: 2,
+        unlockAfterTurns: 4,
+        specialMechanic: "存活五局後解鎖，爆裂大吼「干你娘」震撼全場！造成15000點極致暴擊傷害！",
+      },
+      {
+        key: "F",
+        name: "極限拉扯",
+        damage: "0",
+        energy: 10,
+        cooldown: 2,
+        unlockAfterTurns: 0,
+        specialMechanic: "極限拉扯！回復自己血量3000點",
       },
     ],
     backCard: {
       name: "大迪克 (背面)",
       dikra: "100%迪閃",
       chakra: "迪克拉繼承者",
-      health: "45000",
+      health: "10000",
       hasEnergyMeter: false,
       passive: "迪克拉繼承者之力：使用後本張卡牌作廢，其他所有我方卡牌打出的傷害皆要因迪閃而x1.5！",
       hasDadikeBackLayout: true,
@@ -590,7 +649,7 @@ function normalizeCard(card) {
   }
 
   // Gay隊友機制規範化 (不顯示查克拉、G招大大的、0招小小的)
-  if (card.name && (card.name.includes("Gay隊友") || card.name.includes("gay隊友"))) {
+  if (card.name && (card.name.includes("Gay隊友") || card.name.includes("gay隊友")) && !card.name.includes("X")) {
     card.hideChakra = true;
     if (!card.passive) {
       card.passive = "神偷摸魚：Gay隊友摸魚成性，體內查克拉不予顯示；在場時「G招」威力大如開車狂撞，施展「0招」必定順手牽羊偷走對手一張手牌！";
@@ -611,12 +670,12 @@ function normalizeCard(card) {
     }
   }
 
-  // 大迪克機制規範化
-  if (card.name && card.name.includes("大迪克")) {
+  // 大迪克機制規範化（嚴格使用使用者原始自訂 6 招，絕不擅自修改）
+  if (card.name && card.name.includes("大迪克") && !card.name.includes("X")) {
     if (card.name.includes("背面")) {
       card.hasDadikeBackLayout = true;
     }
-    if (!card.passive || card.passive.includes("0%")) {
+    if (!card.passive) {
       card.passive = "大迪克氣場：全隊伍傷害提升20%！大迪克在場時，隊伍所有輸出增加20%，且自身受到的傷害降低15%。";
     }
     if (Array.isArray(card.moves)) {
@@ -625,16 +684,22 @@ function normalizeCard(card) {
           m.specialMechanic = "【召喚】大聲呼喚：「Gay隊友救我！」召喚Gay隊友登場並肩出戰！（雙卡每局各發一招）";
           m.damage = "0";
           m.cooldown = 2;
-        } else if (m.name && m.name.includes("壓頂")) {
-          m.specialMechanic = "大迪克泰山壓頂！以龐大身軀重重壓制對手，造成5000點重創，並使對手下一招傷害減半。";
-          m.cooldown = 1;
-        } else if (m.name && m.name.includes("敲擊")) {
-          m.specialMechanic = "揮動巨大迪克迎頭重擊對手，造成1500點沉重打擊。";
-          m.cooldown = 0;
-        } else if (m.name && m.name.includes("神威")) {
-          m.specialMechanic = "(絕招) 釋放大迪克無上神威！神聖巨光引發天地劇烈震動，造成15000點極致暴擊重創！存活3局後解鎖。";
-          m.unlockAfterTurns = 3;
+        } else if (m.name && m.name.includes("舊電腦")) {
+          m.specialMechanic = "讓對方電腦卡爆五秒，五秒內所有螢幕顯示皆會延遲兩秒";
+          m.cooldown = 2;
+        } else if (m.name && m.name.includes("撞死賽伊德")) {
+          m.specialMechanic = "存活兩局後解鎖，開車將賽伊德狂暴撞飛！造成7000點重創！";
+          m.unlockAfterTurns = 1;
           m.cooldown = 3;
+        } else if (m.name && (m.name.includes("干你娘") || m.name.includes("豆豆"))) {
+          m.specialMechanic = "存活五局後解鎖，爆裂大吼「干你娘」震撼全場！造成15000點極致暴擊傷害！";
+          m.unlockAfterTurns = 4;
+          m.cooldown = 2;
+        } else if (m.name && m.name.includes("極限拉扯")) {
+          m.specialMechanic = "極限拉扯！回復自己血量3000點";
+          m.cooldown = 2;
+        } else if (m.name && m.name.includes("真屌切")) {
+          m.cooldown = 2;
         }
       });
     }
@@ -822,30 +887,45 @@ function loadCustomCards() {
           duduSaved.backCard = JSON.parse(JSON.stringify(duduDef.backCard));
         }
 
-        // 大迪克機制修飾與同步（被動強化、gay隊友暫時無效化）
+        // 大迪克機制修飾與同步（若之前被 AI 錯誤覆蓋成敲擊/壓頂/神威，自動還原為使用者真正的自訂 6 招！）
         const dadikeDef = defaultCards.find((c) => c && c.name && c.name.includes("大迪克"));
         let dadikeSaved = parsed.find((c) => c && c.name && c.name.includes("大迪克"));
         if (!dadikeSaved && dadikeDef) {
           parsed.push(JSON.parse(JSON.stringify(dadikeDef)));
         } else if (dadikeSaved && dadikeDef) {
+          const isWrongAiMoves = dadikeSaved.moves && dadikeSaved.moves.some(m => m.name.includes("壓頂") || m.name.includes("敲擊") || m.name.includes("神威"));
+          if (isWrongAiMoves || !dadikeSaved.moves || dadikeSaved.moves.length < 5) {
+            dadikeSaved.moves = JSON.parse(JSON.stringify(dadikeDef.moves));
+            dadikeSaved.dikra = dadikeDef.dikra;
+            dadikeSaved.chakra = dadikeDef.chakra;
+            dadikeSaved.health = dadikeDef.health;
+          }
           dadikeSaved.passive = dadikeDef.passive;
-          dadikeSaved.backCard = JSON.parse(JSON.stringify(dadikeDef.backCard));
+          if (!dadikeSaved.backCard) {
+            dadikeSaved.backCard = JSON.parse(JSON.stringify(dadikeDef.backCard));
+          }
           if (Array.isArray(dadikeSaved.moves)) {
             dadikeSaved.moves.forEach((m) => {
               if (m.name && m.name.includes("召喚")) {
                 m.specialMechanic = "【召喚】大聲呼喚：「Gay隊友救我！」召喚Gay隊友登場並肩出戰！（雙卡每局各發一招）";
                 m.damage = "0";
                 m.cooldown = 2;
-              } else if (m.name && m.name.includes("壓頂")) {
-                m.specialMechanic = "大迪克泰山壓頂！以龐大身軀重重壓制對手，造成5000點重創，並使對手下一招傷害減半。";
-                m.cooldown = 1;
-              } else if (m.name && m.name.includes("敲擊")) {
-                m.specialMechanic = "揮動巨大迪克迎頭重擊對手，造成1500點沉重打擊。";
-                m.cooldown = 0;
-              } else if (m.name && m.name.includes("神威")) {
-                m.specialMechanic = "(絕招) 釋放大迪克無上神威！神聖巨光引發天地劇烈震動，造成15000點極致暴擊重創！存活3局後解鎖。";
-                m.unlockAfterTurns = 3;
+              } else if (m.name && m.name.includes("舊電腦")) {
+                m.specialMechanic = "讓對方電腦卡爆五秒，五秒內所有螢幕顯示皆會延遲兩秒";
+                m.cooldown = 2;
+              } else if (m.name && m.name.includes("撞死賽伊德")) {
+                m.specialMechanic = "存活兩局後解鎖，開車將賽伊德狂暴撞飛！造成7000點重創！";
+                m.unlockAfterTurns = 1;
                 m.cooldown = 3;
+              } else if (m.name && (m.name.includes("干你娘") || m.name.includes("豆豆"))) {
+                m.specialMechanic = "存活五局後解鎖，爆裂大吼「干你娘」震撼全場！造成15000點極致暴擊傷害！";
+                m.unlockAfterTurns = 4;
+                m.cooldown = 2;
+              } else if (m.name && m.name.includes("極限拉扯")) {
+                m.specialMechanic = "極限拉扯！回復自己血量3000點";
+                m.cooldown = 2;
+              } else if (m.name && m.name.includes("真屌切")) {
+                m.cooldown = 2;
               }
             });
           }
@@ -1713,6 +1793,383 @@ function playMegaGreenExplosion(targetEl, onFinish) {
 }
 
 // 嘟嘟火車：金光閃閃、#00ff00 與 #00ffff 超時空特快列車飛馳衝擊動畫
+function playDriverRedExplosionAnimation(isOpponent, onFinish) {
+  const overlay = document.querySelector("#duduTrainOverlay");
+  const canvas = document.querySelector("#duduTrainCanvas");
+  const actor = document.querySelector("#duduTrainActor");
+  const impactFlash = document.querySelector("#duduTrainImpactFlash");
+  const lockdownOverlay = document.querySelector("#inputLockdownOverlay");
+  if (actor) actor.style.display = "none";
+
+  if (lockdownOverlay) {
+    lockdownOverlay.hidden = false;
+    lockdownOverlay.removeAttribute("hidden");
+  }
+  document.querySelectorAll("button").forEach((btn) => (btn.disabled = true));
+
+  if (!overlay || !canvas) {
+    if (actor) actor.style.display = "";
+    if (lockdownOverlay) {
+      lockdownOverlay.hidden = true;
+      lockdownOverlay.setAttribute("hidden", "");
+    }
+    if (onFinish) onFinish();
+    return;
+  }
+
+  overlay.hidden = false;
+  overlay.removeAttribute("hidden");
+  overlay.style.display = "block";
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const ctx = canvas.getContext("2d");
+
+  const playerCardPanel = document.querySelector("#cardPanel") || document.querySelector("#playerCardPanel");
+  const opponentCardPanel = document.querySelector("#opponentCardPanel");
+
+  let playerPos = { x: window.innerWidth * 0.35, y: window.innerHeight * 0.72 };
+  let oppPos = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.28 };
+  if (playerCardPanel) {
+    const r = playerCardPanel.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) playerPos = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+  if (opponentCardPanel) {
+    const r = opponentCardPanel.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) oppPos = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+
+  const originPos = isOpponent ? oppPos : playerPos;
+  const targetPos = isOpponent ? playerPos : oppPos;
+  const distToEnemy = Math.hypot(targetPos.x - originPos.x, targetPos.y - originPos.y);
+  const maxBlastRadius = Math.max(distToEnemy + 360, window.innerWidth * 0.65);
+
+  const duration = 1750;
+  const startTime = performance.now();
+  const particles = [];
+  const rings = [];
+  const redColors = ["#ff0022", "#ff2a00", "#ff4757", "#ff6b6b", "#ff9f43", "#ffffff"];
+
+  // 初始超巨量紅色自爆粒子
+  for (let i = 0; i < 200; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = Math.random() * 22 + 5;
+    particles.push({
+      x: originPos.x,
+      y: originPos.y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      radius: Math.random() * 14 + 4,
+      color: redColors[Math.floor(Math.random() * redColors.length)],
+      alpha: 1,
+      decay: Math.random() * 0.012 + 0.008,
+    });
+  }
+  for (let r = 0; r < 6; r++) {
+    rings.push({
+      radius: 20 + r * 35,
+      speed: 18 + r * 3,
+      alpha: 1,
+      lineWidth: 16 - r * 2,
+    });
+  }
+
+  if (impactFlash) {
+    impactFlash.style.background = "radial-gradient(circle, rgba(255,40,40,0.95) 0%, rgba(200,0,20,0.75) 55%, rgba(120,0,0,0.4) 100%)";
+    impactFlash.style.opacity = "1";
+    setTimeout(() => {
+      impactFlash.style.opacity = "0";
+    }, 450);
+  }
+  if (typeof triggerScreenShake === "function") triggerScreenShake();
+
+  function frame(now) {
+    const elapsed = Math.max(0, now - startTime);
+    const t = Math.max(0, Math.min(1, elapsed / duration));
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // 巨大紅色火球膨脹覆蓋敵人戰鬥牌
+    const blastRadius = Math.max(1, maxBlastRadius * Math.pow(t, 0.45));
+    const blastAlpha = Math.max(0, 1 - Math.pow(t, 1.8));
+    const grad = ctx.createRadialGradient(originPos.x, originPos.y, blastRadius * 0.05, originPos.x, originPos.y, blastRadius);
+    grad.addColorStop(0, `rgba(255, 255, 255, ${blastAlpha})`);
+    grad.addColorStop(0.25, `rgba(255, 60, 40, ${blastAlpha * 0.95})`);
+    grad.addColorStop(0.6, `rgba(220, 0, 20, ${blastAlpha * 0.85})`);
+    grad.addColorStop(1, "rgba(120, 0, 0, 0)");
+
+    ctx.save();
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(originPos.x, originPos.y, blastRadius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 紅色衝擊波光環
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const ring = rings[i];
+      ring.radius += ring.speed;
+      ring.alpha -= 0.015;
+      if (ring.alpha <= 0) {
+        rings.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(originPos.x, originPos.y, ring.radius, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(255, 30, 50, ${ring.alpha})`;
+      ctx.lineWidth = ring.lineWidth;
+      ctx.shadowColor = "#ff0022";
+      ctx.shadowBlur = 30;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 紅色爆炸火花粒子
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vx *= 0.97;
+      p.vy *= 0.97;
+      p.alpha -= p.decay;
+      if (p.alpha <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = "#ff0022";
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    if (elapsed < duration) {
+      requestAnimationFrame(frame);
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (actor) actor.style.display = "";
+      overlay.hidden = true;
+      overlay.setAttribute("hidden", "");
+      overlay.style.display = "none";
+      if (lockdownOverlay) {
+        lockdownOverlay.hidden = true;
+        lockdownOverlay.setAttribute("hidden", "");
+      }
+      document.querySelectorAll("button").forEach((btn) => (btn.disabled = false));
+      if (onFinish) onFinish();
+    }
+  }
+
+  requestAnimationFrame(frame);
+}
+
+function playHuangDiGayFlyingAnimation(isOpponent, onFinish) {
+  const overlay = document.querySelector("#duduTrainOverlay");
+  const canvas = document.querySelector("#duduTrainCanvas");
+  const actor = document.querySelector("#duduTrainActor");
+  const impactFlash = document.querySelector("#duduTrainImpactFlash");
+  const lockdownOverlay = document.querySelector("#inputLockdownOverlay");
+  if (actor) actor.style.display = "none";
+
+  if (lockdownOverlay) {
+    lockdownOverlay.hidden = false;
+    lockdownOverlay.removeAttribute("hidden");
+  }
+  document.querySelectorAll("button").forEach((btn) => (btn.disabled = true));
+
+  if (!overlay || !canvas) {
+    if (lockdownOverlay) {
+      lockdownOverlay.hidden = true;
+      lockdownOverlay.setAttribute("hidden", "");
+    }
+    if (onFinish) onFinish();
+    return;
+  }
+
+  overlay.hidden = false;
+  overlay.removeAttribute("hidden");
+  overlay.style.display = "block";
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const ctx = canvas.getContext("2d");
+
+  const playerCardPanel = document.querySelector("#cardPanel") || document.querySelector("#playerCardPanel");
+  const opponentCardPanel = document.querySelector("#opponentCardPanel");
+
+  let playerPos = { x: window.innerWidth * 0.35, y: window.innerHeight * 0.72 };
+  let oppPos = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.28 };
+  if (playerCardPanel) {
+    const r = playerCardPanel.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) playerPos = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+  if (opponentCardPanel) {
+    const r = opponentCardPanel.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) oppPos = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+
+  const startPos = isOpponent ? oppPos : playerPos;
+  const targetPos = isOpponent ? playerPos : oppPos;
+  const imageSrcs = ["AW-PP.jpg", "HErection.jpg", "M249.jpg", "Beehive.jpg"];
+  const loadedImages = imageSrcs.map((src) => {
+    const img = new Image();
+    img.src = src;
+    return img;
+  });
+
+  const flyDuration = 1400;
+  const explodeDuration = 950;
+  const startTime = performance.now();
+  const particles = [];
+  const rings = [];
+  let exploded = false;
+
+  const spawnYellowExplosion = (cx, cy) => {
+    const yellowColors = ["#fff700", "#ffd700", "#ffea00", "#ffb300", "#ffffff", "#ffe066"];
+    for (let i = 0; i < 120; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = Math.random() * 14 + 3;
+      particles.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        radius: Math.random() * 9 + 3,
+        color: yellowColors[Math.floor(Math.random() * yellowColors.length)],
+        alpha: 1,
+        decay: Math.random() * 0.018 + 0.012,
+      });
+    }
+    for (let r = 0; r < 4; r++) {
+      rings.push({
+        x: cx,
+        y: cy,
+        radius: 15 + r * 20,
+        maxRadius: 280 + r * 70,
+        alpha: 1,
+        lineWidth: 10 - r * 2,
+      });
+    }
+    if (impactFlash) {
+      impactFlash.style.background = "radial-gradient(circle, rgba(255,245,100,0.95) 0%, rgba(255,200,0,0.7) 55%, transparent 100%)";
+      impactFlash.style.opacity = "1";
+      setTimeout(() => {
+        impactFlash.style.opacity = "0";
+      }, 320);
+    }
+    if (typeof triggerScreenShake === "function") triggerScreenShake();
+  };
+
+  function frame(now) {
+    const elapsed = now - startTime;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (elapsed < flyDuration) {
+      const t = elapsed / flyDuration;
+      const ease = 1 - Math.pow(1 - t, 2);
+      loadedImages.forEach((img, idx) => {
+        const offsetAngle = (idx - 1.5) * 0.45;
+        const arc = Math.sin(t * Math.PI) * 95 * (idx % 2 === 0 ? 1 : -1);
+        const cx = startPos.x + (targetPos.x - startPos.x) * ease + Math.cos(offsetAngle) * arc;
+        const cy = startPos.y + (targetPos.y - startPos.y) * ease + Math.sin(offsetAngle) * arc;
+        const rot = t * Math.PI * 6 * (idx % 2 === 0 ? 1 : -1);
+
+        // 金黃色拖尾粒子
+        particles.push({
+          x: cx + (Math.random() - 0.5) * 16,
+          y: cy + (Math.random() - 0.5) * 16,
+          vx: (Math.random() - 0.5) * 2,
+          vy: (Math.random() - 0.5) * 2,
+          radius: Math.random() * 5 + 2,
+          color: Math.random() < 0.5 ? "#ffd700" : "#fff700",
+          alpha: 0.9,
+          decay: 0.035,
+        });
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rot);
+        const size = 84;
+        ctx.shadowColor = "#ffd700";
+        ctx.shadowBlur = 18;
+        if (img.complete && img.naturalWidth > 0) {
+          ctx.drawImage(img, -size / 2, -size / 2, size, size);
+        } else {
+          ctx.fillStyle = "#ffd700";
+          ctx.fillRect(-size / 2, -size / 2, size, size);
+        }
+        ctx.restore();
+      });
+    } else if (!exploded) {
+      exploded = true;
+      spawnYellowExplosion(targetPos.x, targetPos.y);
+    }
+
+    // 繪製黃色華麗爆炸光環
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const ring = rings[i];
+      ring.radius += 11;
+      ring.alpha -= 0.025;
+      if (ring.alpha <= 0) {
+        rings.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(255, 225, 0, ${ring.alpha})`;
+      ctx.lineWidth = ring.lineWidth;
+      ctx.shadowColor = "#ffd700";
+      ctx.shadowBlur = 24;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 繪製黃色爆炸粒子
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vx *= 0.96;
+      p.vy *= 0.96;
+      p.alpha -= p.decay;
+      if (p.alpha <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = "#ffd700";
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    if (elapsed < flyDuration + explodeDuration) {
+      requestAnimationFrame(frame);
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (actor) actor.style.display = "";
+      overlay.hidden = true;
+      overlay.setAttribute("hidden", "");
+      overlay.style.display = "none";
+      if (lockdownOverlay) {
+        lockdownOverlay.hidden = true;
+        lockdownOverlay.setAttribute("hidden", "");
+      }
+      document.querySelectorAll("button").forEach((btn) => (btn.disabled = false));
+      if (onFinish) onFinish();
+    }
+  }
+
+  requestAnimationFrame(frame);
+}
+
 function playDuduTrainFlyingAnimation(isOpponent, onFinish) {
   const overlay = document.querySelector("#duduTrainOverlay");
   const canvas = document.querySelector("#duduTrainCanvas");
@@ -1837,8 +2294,6 @@ function playDuduTrainFlyingAnimation(isOpponent, onFinish) {
       ctx.strokeStyle = r.color;
       ctx.lineWidth = 3;
       ctx.globalAlpha = Math.max(0, r.alpha);
-      ctx.shadowColor = r.color;
-      ctx.shadowBlur = 15;
       ctx.stroke();
       ctx.restore();
 
@@ -1850,13 +2305,12 @@ function playDuduTrainFlyingAnimation(isOpponent, onFinish) {
     particles.forEach((p, idx) => {
       ctx.save();
       ctx.fillStyle = p.color;
-      ctx.shadowColor = p.color;
-      ctx.shadowBlur = 12;
       ctx.globalAlpha = Math.max(0, p.alpha);
 
       if (p.isStar) {
-        ctx.font = `${Math.floor(p.radius * 3.5)}px sans-serif`;
-        ctx.fillText("✨", p.x, p.y);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius * 1.3, 0, Math.PI * 2);
+        ctx.fill();
       } else {
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius * p.alpha, 0, Math.PI * 2);
@@ -1894,19 +2348,19 @@ function playDuduTrainFlyingAnimation(isOpponent, onFinish) {
       }
 
       const burstColors = ["#ffd700", "#00ff00", "#00ffff", "#ffffff", "#ffea00", "#39ff14"];
-      for (let i = 0; i < 180; i++) {
+      for (let i = 0; i < 220; i++) {
         const bColor = burstColors[Math.floor(Math.random() * burstColors.length)];
-        const bSpeed = Math.random() * 12 + 3;
+        const bSpeed = Math.random() * 22 + 5;
         const bAngle = Math.random() * Math.PI * 2;
         particles.push({
           x: targetPos.x,
           y: targetPos.y,
           vx: Math.cos(bAngle) * bSpeed,
           vy: Math.sin(bAngle) * bSpeed,
-          radius: Math.random() * 6 + 2,
+          radius: Math.random() * 12 + 4,
           color: bColor,
           alpha: 1,
-          decay: Math.random() * 0.02 + 0.015,
+          decay: Math.random() * 0.014 + 0.01,
           isStar: Math.random() < 0.4,
         });
       }
@@ -1917,12 +2371,11 @@ function playDuduTrainFlyingAnimation(isOpponent, onFinish) {
         particles.forEach((p, idx) => {
           ctx.save();
           ctx.fillStyle = p.color;
-          ctx.shadowColor = p.color;
-          ctx.shadowBlur = 14;
           ctx.globalAlpha = Math.max(0, p.alpha);
           if (p.isStar) {
-            ctx.font = `${Math.floor(p.radius * 3.5)}px sans-serif`;
-            ctx.fillText("✨", p.x, p.y);
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius * 1.3 * p.alpha, 0, Math.PI * 2);
+            ctx.fill();
           } else {
             ctx.beginPath();
             ctx.arc(p.x, p.y, p.radius * p.alpha, 0, Math.PI * 2);
@@ -2183,7 +2636,7 @@ function playCard(index) {
   if (chakraEl) {
     chakraEl.textContent = card.chakra;
     if (chakraEl.parentElement) {
-      chakraEl.parentElement.style.display = (card.hideChakra || (card.name && card.name.includes("Gay隊友"))) ? "none" : "";
+      chakraEl.parentElement.style.display = (card.hideChakra || (card.name && card.name.includes("Gay隊友") && !card.name.includes("X"))) ? "none" : "";
     }
   }
   const defEl = document.querySelector("#cardDefense");
@@ -2320,7 +2773,7 @@ function playOpponentNextCard() {
   if (oppChakraEl) {
     oppChakraEl.textContent = opponentActiveCard.chakra;
     if (oppChakraEl.parentElement) {
-      oppChakraEl.parentElement.style.display = (opponentActiveCard.hideChakra || (opponentActiveCard.name && opponentActiveCard.name.includes("Gay隊友"))) ? "none" : "";
+      oppChakraEl.parentElement.style.display = (opponentActiveCard.hideChakra || (opponentActiveCard.name && opponentActiveCard.name.includes("Gay隊友") && !opponentActiveCard.name.includes("X"))) ? "none" : "";
     }
   }
   const oppDefEl = document.querySelector("#opponentDefense");
@@ -2566,12 +3019,31 @@ function checkDuduComboMembers(handCards) {
   };
 }
 
+// 檢查手牌是否集齊「黃楷程X大迪克XGay隊友」翻面所需的三位成員
+function checkHuangDiGayComboMembers(hand) {
+  const safeHand = Array.isArray(hand) ? hand : [];
+  const hasHuang = safeHand.some((c) => c && c.name && c.name.includes("黃楷程") && !c.name.includes("X"));
+  const hasDi = safeHand.some((c) => c && c.name && c.name.includes("大迪克") && !c.name.includes("X"));
+  const hasGay = safeHand.some((c) => c && c.name && (c.name.includes("Gay隊友") || c.name.includes("gay隊友")) && !c.name.includes("X"));
+
+  const missing = [];
+  if (!hasHuang) missing.push("黃楷程");
+  if (!hasDi) missing.push("大迪克");
+  if (!hasGay) missing.push("Gay隊友");
+
+  return {
+    canFlip: missing.length === 0,
+    missing,
+  };
+}
+
 // 雙面卡翻面切換
 function flipActivePlayerCard() {
   if (!activePlayerCard || !activePlayerCard.backCard) return;
 
   const isDriverCard = activePlayerCard.name && activePlayerCard.name.includes("Driver");
   const isDuduCard = activePlayerCard.name && activePlayerCard.name.includes("嘟嘟團合體");
+  const isHdgCard = activePlayerCard.name && activePlayerCard.name.includes("黃楷程X大迪克XGay隊友");
   const isCurrentlyFront = !activePlayerCard.name.includes("背面");
 
   // 若為 Driver 團合體 且準備從正面翻面至背面，必須集齊手牌所有 4 位團員！
@@ -2590,6 +3062,19 @@ function flipActivePlayerCard() {
     if (!check.canFlip) {
       triggerScreenShake();
       updateTurnBadge(`🔒【無法翻面】嘟嘟團翻面必須集滿「雷切小弟弟、子均大爺、盧三角、棒球小王子」！目前缺少：${check.missing.join("、")}！`);
+      return;
+    }
+  }
+
+  // 若為 黃楷程X大迪克XGay隊友 且準備從正面翻面至背面，必須集滿「黃楷程、大迪克、Gay隊友」！
+  if (isHdgCard && isCurrentlyFront) {
+    const check = checkHuangDiGayComboMembers(playerHandCards);
+    if (!check.canFlip) {
+      triggerScreenShake();
+      const missingText = check.missing.length <= 2
+        ? `目前缺少：${check.missing.join("、")}！`
+        : `目前缺少 ${check.missing.length} 人！`;
+      updateTurnBadge(`🔒【無法翻面】黃楷程X大迪克XGay隊友翻面必須集滿「黃楷程、大迪克、Gay隊友」三張！${missingText}`);
       return;
     }
   }
@@ -2711,6 +3196,7 @@ function updateBattleCardsVisual() {
 
       const isDriverCard = activePlayerCard.name && activePlayerCard.name.includes("Driver");
       const isDuduCard = activePlayerCard.name && activePlayerCard.name.includes("嘟嘟團合體");
+      const isHdgCard = activePlayerCard.name && activePlayerCard.name.includes("黃楷程X大迪克XGay隊友");
       const isCurrentlyFront = !activePlayerCard.name.includes("背面");
       let flipBtnText = "🔄 翻轉卡牌";
       let btnClass = "stack-swap-btn";
@@ -2738,6 +3224,18 @@ function updateBattleCardsVisual() {
           flipBtnText = check.missing.length > 2
             ? `🔒 翻面嘟嘟 (缺: ${check.missing.length}人)`
             : `🔒 翻面 (缺: ${check.missing.join("、")})`;
+          btnTitle = `缺少成員：${check.missing.join("、")}`;
+        }
+      } else if (isHdgCard && isCurrentlyFront) {
+        const check = checkHuangDiGayComboMembers(playerHandCards);
+        if (check.canFlip) {
+          flipBtnText = "🌟 翻面就緒！";
+          btnClass += " flip-ready-btn";
+          btnTitle = "已集齊黃楷程、大迪克、Gay隊友！翻面就緒！";
+        } else {
+          flipBtnText = check.missing.length > 2
+            ? `🔒 翻面合體 (缺: ${check.missing.length}人)`
+            : `🔒 翻面合體 (缺: ${check.missing.join("、")})`;
           btnTitle = `缺少成員：${check.missing.join("、")}`;
         }
       } else if (activePlayerCard.name && activePlayerCard.name.includes("大迪克")) {
@@ -2886,7 +3384,7 @@ function updateBattleCardsVisual() {
     }
     const oppChakraEl = document.querySelector("#opponentChakra");
     if (oppChakraEl && oppChakraEl.parentElement) {
-      const isOppHide = Boolean(opponentActiveCard && (opponentActiveCard.hideChakra || (opponentActiveCard.name && opponentActiveCard.name.includes("Gay隊友"))));
+      const isOppHide = Boolean(opponentActiveCard && (opponentActiveCard.hideChakra || (opponentActiveCard.name && opponentActiveCard.name.includes("Gay隊友") && !opponentActiveCard.name.includes("X"))));
       oppChakraEl.parentElement.style.display = isOppHide ? "none" : "";
     }
     const oppHpEl = document.querySelector("#opponentHealth");
@@ -3172,10 +3670,11 @@ function createDadikeBackElement(card, isInteractive, move) {
 }
 
 // 剪刀石頭布 (Rock-Paper-Scissors) 命運對決系統
-function triggerRockPaperScissors(attackerSide, callback) {
+function triggerRockPaperScissors(attackerSide, callback, options = {}) {
+  const playerWinChance = typeof options.playerWinChance === "number" ? options.playerWinChance : null;
   const overlay = document.querySelector("#rpsOverlay");
   if (!overlay) {
-    const win = Math.random() < 0.5;
+    const win = Math.random() < (playerWinChance !== null ? playerWinChance : 0.5);
     callback(win ? "player" : "opponent");
     return;
   }
@@ -3209,9 +3708,16 @@ function triggerRockPaperScissors(attackerSide, callback) {
     const playerChoice = btn.getAttribute("data-choice");
     buttons.forEach((b) => (b.disabled = true));
 
-    // 電腦出拳隨機決定
+    // 電腦出拳決定（若指定勝率則依機率決定結果）
     const choices = ["rock", "scissors", "paper"];
-    const oppChoice = choices[Math.floor(Math.random() * choices.length)];
+    let oppChoice;
+    if (playerWinChance !== null) {
+      const losesTo = { rock: "scissors", scissors: "paper", paper: "rock" };
+      const beats = { rock: "paper", scissors: "rock", paper: "scissors" };
+      oppChoice = Math.random() < playerWinChance ? losesTo[playerChoice] : beats[playerChoice];
+    } else {
+      oppChoice = choices[Math.floor(Math.random() * choices.length)];
+    }
 
     resultArea.style.display = "block";
     playerHand.textContent = handIcons[playerChoice];
@@ -3324,8 +3830,10 @@ function renderMoves() {
   playerMoves.forEach((move) => {
     const button = document.createElement("button");
     const isUltimateDrive = move.name.includes("DRIVE") || move.key === "一起";
-    const isBig = move.isBigMove || move.key === "G" || (move.name && move.name.includes("三角洲"));
-    const isTiny = move.isTinyMove || move.key === "0" || (move.name && move.name.includes("非洲之心"));
+    const ownerCard = move.ownerCard || (move.cardIndex === 2 ? playerStackedCard : activePlayerCard);
+    const isGayCard = Boolean(ownerCard && ownerCard.name && (ownerCard.name.includes("Gay隊友") || ownerCard.name.includes("gay隊友")) && !ownerCard.name.includes("X"));
+    const isBig = isGayCard && (move.isBigMove || move.key === "G" || (move.name && move.name.includes("三角洲")));
+    const isTiny = isGayCard && (move.isTinyMove || move.key === "0" || (move.name && move.name.includes("非洲之心")));
     let extraClass = "";
     if (isUltimateDrive) extraClass += " ultimate-drive-button";
     if (isBig) extraClass += " move-btn-giant";
@@ -3467,8 +3975,10 @@ function renderOpponentMoves() {
   opponentMoves.forEach((move) => {
     const item = document.createElement("div");
     const isUltimateDrive = move.name && (move.name.includes("DRIVE") || move.key === "一起");
-    const isBig = move.isBigMove || move.key === "G" || (move.name && move.name.includes("三角洲"));
-    const isTiny = move.isTinyMove || move.key === "0" || (move.name && move.name.includes("非洲之心"));
+    const ownerCard = move.ownerCard || (move.cardIndex === 2 ? opponentStackedCard : opponentActiveCard);
+    const isGayCard = Boolean(ownerCard && ownerCard.name && (ownerCard.name.includes("Gay隊友") || ownerCard.name.includes("gay隊友")) && !ownerCard.name.includes("X"));
+    const isBig = isGayCard && (move.isBigMove || move.key === "G" || (move.name && move.name.includes("三角洲")));
+    const isTiny = isGayCard && (move.isTinyMove || move.key === "0" || (move.name && move.name.includes("非洲之心")));
     let extraClass = "";
     if (isUltimateDrive) extraClass += " ultimate-drive-button";
     if (isBig) extraClass += " move-btn-giant";
@@ -3773,13 +4283,51 @@ function executePlayerMove(selectedMove) {
     }
   }
 
-  // 檢查是否為 嘟嘟團合體 與 Driver團合體 的世紀命運對決！
+  // 檢查是否為合體牌之間的世紀命運對決！
   const isPlayerDudu = activePlayerCard && activePlayerCard.name && activePlayerCard.name.includes("嘟嘟團合體");
   const isOppDriver = opponentActiveCard && opponentActiveCard.name && opponentActiveCard.name.includes("Driver") && opponentActiveCard.name.includes("合體");
   const isPlayerDriver = activePlayerCard && activePlayerCard.name && activePlayerCard.name.includes("Driver") && activePlayerCard.name.includes("合體");
   const isOppDudu = opponentActiveCard && opponentActiveCard.name && opponentActiveCard.name.includes("嘟嘟團合體");
+  const isPlayerHdg = activePlayerCard && activePlayerCard.name && activePlayerCard.name.includes("黃楷程X大迪克XGay隊友");
+  const isOppHdg = opponentActiveCard && opponentActiveCard.name && opponentActiveCard.name.includes("黃楷程X大迪克XGay隊友");
+  const isPlayerOtherFusion = isPlayerDudu || isPlayerDriver;
+  const isOppOtherFusion = isOppDudu || isOppDriver;
 
-  if ((isPlayerDudu && isOppDriver) || (isPlayerDriver && isOppDudu)) {
+  const isHdgVsOtherFusion = (isPlayerHdg && isOppOtherFusion) || (isOppHdg && isPlayerOtherFusion);
+  if ((isPlayerDudu && isOppDriver) || (isPlayerDriver && isOppDudu) || isHdgVsOtherFusion) {
+    const isFusionBack = (card) => Boolean(card && card.name && (card.name.includes("背面") || card.isFullyInvincible || (card.backCard && card.backCard.name && card.backCard.name.includes("黃楷程X大迪克XGay隊友"))));
+    const isPlayerBack = isFusionBack(activePlayerCard);
+    const isOppBack = isFusionBack(opponentActiveCard);
+
+    if (isPlayerBack && !isOppBack) {
+      selectedMove.cooldownRemaining = selectedMove.cooldown !== undefined ? selectedMove.cooldown : 0;
+      selectedMove.justUsed = true;
+      if (starter === "opponent") decrementCooldowns();
+      updateTurnBadge(`👑💥 合體牌背面壓制！【${activePlayerCard.name}】直接擊潰正面合體牌【${opponentActiveCard.name}】！無須猜拳直接獲勝！`);
+      opponentHP = 0;
+      handleOpponentCardDefeated();
+      renderMoves();
+      renderOpponentMoves();
+      return;
+    }
+    if (!isPlayerBack && isOppBack) {
+      selectedMove.cooldownRemaining = selectedMove.cooldown !== undefined ? selectedMove.cooldown : 0;
+      selectedMove.justUsed = true;
+      if (starter === "opponent") decrementCooldowns();
+      updateTurnBadge(`💥 合體牌背面壓制！對手背面合體牌【${opponentActiveCard.name}】直接擊潰我方【${activePlayerCard.name}】！`);
+      playerHP = 0;
+      handlePlayerCardDefeated();
+      renderMoves();
+      renderOpponentMoves();
+      return;
+    }
+
+    const rpsOptions = {};
+    if (isPlayerHdg && isOppOtherFusion) {
+      rpsOptions.playerWinChance = 1 / 3;
+    } else if (isOppHdg && isPlayerOtherFusion) {
+      rpsOptions.playerWinChance = 2 / 3;
+    }
     triggerRockPaperScissors("player", (rpsWinner) => {
       selectedMove.cooldownRemaining = selectedMove.cooldown !== undefined ? selectedMove.cooldown : 0;
       selectedMove.justUsed = true;
@@ -3794,6 +4342,42 @@ function executePlayerMove(selectedMove) {
         playerHP = 0;
         handlePlayerCardDefeated();
       }
+      renderMoves();
+      renderOpponentMoves();
+    }, rpsOptions);
+    return;
+  }
+
+  // Driver團合體 (背面) 超華麗紅色自爆（覆蓋敵人戰鬥牌）
+  if (isPlayerDriver && activePlayerCard.name && activePlayerCard.name.includes("背面")) {
+    damage = 999999999;
+    playDriverRedExplosionAnimation(false, () => {
+      updateTurnBadge("💥🔥【Driver團合體 (背面)】發動超華麗紅色自爆！巨大紅蓮爆炎覆蓋對手戰鬥牌！造成無限 (999,999,999) 點毀滅傷害！");
+      applyDamage("opponent", 999999999, playerStatus, opponentStatus);
+      selectedMove.cooldownRemaining = selectedMove.cooldown !== undefined ? selectedMove.cooldown : 0;
+      selectedMove.justUsed = true;
+      if (starter === "opponent") decrementCooldowns();
+      updateFieldStatusTags();
+      if (opponentHP <= 0) handleOpponentCardDefeated();
+      renderMoves();
+      renderOpponentMoves();
+    });
+    return;
+  }
+
+  // 黃楷程X大迪克XGay隊友 (背面) 旋轉飛彈 + 黃色華麗爆炸
+  const isPlayerHdgBack = (isPlayerHdg && activePlayerCard.name.includes("背面")) ||
+    (activePlayerCard && activePlayerCard.backCard && activePlayerCard.backCard.name && activePlayerCard.backCard.name.includes("黃楷程X大迪克XGay隊友"));
+  if (isPlayerHdgBack) {
+    damage = 999999999;
+    playHuangDiGayFlyingAnimation(false, () => {
+      updateTurnBadge("💥✨【黃楷程X大迪克XGay隊友 (背面)】發射 AW-PP、HErection、M249、Beehive 旋轉飛往對手！引發黃色華麗爆炸！造成無限 (999,999,999) 點毀滅傷害！");
+      applyDamage("opponent", 999999999, playerStatus, opponentStatus);
+      selectedMove.cooldownRemaining = selectedMove.cooldown !== undefined ? selectedMove.cooldown : 0;
+      selectedMove.justUsed = true;
+      if (starter === "opponent") decrementCooldowns();
+      updateFieldStatusTags();
+      if (opponentHP <= 0) handleOpponentCardDefeated();
       renderMoves();
       renderOpponentMoves();
     });
@@ -4058,6 +4642,30 @@ function executePlayerMove(selectedMove) {
           updateTurnBadge("👬✨【大迪克】大聲呼喚：「Gay隊友救我！」Gay隊友（血量 9000，不顯示查克拉）強勢登場並列出戰！兩張牌皆在場上！輪到【Gay隊友】出招！（雙卡每局各發一招）");
         }
       }
+    } else if (selectedMove.name && selectedMove.name.includes("真屌切")) {
+      triggerScreenShake();
+      updateTurnBadge(`🗡️💥【大迪克】揮動神聖大迪克！施展【真屌切】！強烈刀光重重斬擊對手！造成 ${damage} (5000) 點巨大物理重創！`);
+    } else if (selectedMove.name && selectedMove.name.includes("舊電腦之力")) {
+      triggerScreenShake();
+      const battlePanel = document.querySelector("#battleContainer") || document.body;
+      if (battlePanel) {
+        battlePanel.style.filter = "blur(1px) contrast(1.15)";
+        battlePanel.style.transition = "filter 0.4s ease";
+        setTimeout(() => { battlePanel.style.filter = ""; }, 5000);
+      }
+      updateTurnBadge(`💻💥【大迪克】釋放【舊電腦之力】！造成 ${damage} (40) 點傷害！讓對方電腦卡爆 5 秒（畫面產生延遲）！`);
+    } else if (selectedMove.name && selectedMove.name.includes("撞死賽伊德")) {
+      triggerScreenShake();
+      updateTurnBadge(`🚗💨💥💥【大迪克】油門踩到底！發動【撞死賽伊德】！開著戰車直接狂暴撞飛對手！造成 ${damage} (7000) 點重創！`);
+    } else if (selectedMove.name && (selectedMove.name.includes("干你娘") || selectedMove.name.includes("豆豆"))) {
+      triggerScreenShake();
+      updateTurnBadge(`🤬⚡💥💥💥【大迪克】爆裂大吼【干你娘】VS豆豆震撼全場！音波如核爆破空！造成 ${damage} (15000) 點極致暴擊傷害！`);
+    } else if (selectedMove.name && selectedMove.name.includes("極限拉扯")) {
+      const healAmt = Math.min(3000, playerMaxHP - playerHP);
+      playerHP += healAmt;
+      const plyHPText = document.querySelector("#cardHealth");
+      if (plyHPText) plyHPText.textContent = playerStackedCard ? `${playerHP} / ${playerMaxHP}` : playerHP;
+      updateTurnBadge(`🔄🩹【大迪克】施展【極限拉扯】！極限拉扯走位，為自己回復了 ${healAmt} 點生命值！`);
     } else if (selectedMove.name && selectedMove.name.includes("大迪克壓頂")) {
       opponentStatus.damageHalf = true;
       triggerScreenShake();
@@ -4564,8 +5172,46 @@ function executeOpponentMove(move) {
     const isPlayerDriver = activePlayerCard && activePlayerCard.name && activePlayerCard.name.includes("Driver") && activePlayerCard.name.includes("合體");
     const isOppDriver = opponentActiveCard && opponentActiveCard.name && opponentActiveCard.name.includes("Driver") && opponentActiveCard.name.includes("合體");
     const isPlayerDudu = activePlayerCard && activePlayerCard.name && activePlayerCard.name.includes("嘟嘟團合體");
+    const isPlayerHdg = activePlayerCard && activePlayerCard.name && activePlayerCard.name.includes("黃楷程X大迪克XGay隊友");
+    const isOppHdg = opponentActiveCard && opponentActiveCard.name && opponentActiveCard.name.includes("黃楷程X大迪克XGay隊友");
+    const isPlayerOtherFusion = isPlayerDudu || isPlayerDriver;
+    const isOppOtherFusion = isOppDudu || isOppDriver;
+    const isHdgVsOtherFusion = (isPlayerHdg && isOppOtherFusion) || (isOppHdg && isPlayerOtherFusion);
 
-    if ((isOppDudu && isPlayerDriver) || (isOppDriver && isPlayerDudu)) {
+    if ((isOppDudu && isPlayerDriver) || (isOppDriver && isPlayerDudu) || isHdgVsOtherFusion) {
+      const isFusionBack = (card) => Boolean(card && card.name && (card.name.includes("背面") || card.isFullyInvincible || (card.backCard && card.backCard.name && card.backCard.name.includes("黃楷程X大迪克XGay隊友"))));
+      const isPlayerBack = isFusionBack(activePlayerCard);
+      const isOppBack = isFusionBack(opponentActiveCard);
+
+      if (isOppBack && !isPlayerBack) {
+        move.cooldownRemaining = move.cooldown !== undefined ? move.cooldown : 0;
+        move.justUsed = true;
+        if (starter === "player") decrementCooldowns();
+        updateTurnBadge(`💥 合體牌背面壓制！對手背面合體牌【${opponentActiveCard.name}】直接擊潰我方【${activePlayerCard.name}】！`);
+        playerHP = 0;
+        handlePlayerCardDefeated();
+        renderMoves();
+        renderOpponentMoves();
+        return;
+      }
+      if (!isOppBack && isPlayerBack) {
+        move.cooldownRemaining = move.cooldown !== undefined ? move.cooldown : 0;
+        move.justUsed = true;
+        if (starter === "player") decrementCooldowns();
+        updateTurnBadge(`👑💥 合體牌背面壓制！我方背面合體牌【${activePlayerCard.name}】直接反殺對手正面合體牌【${opponentActiveCard.name}】！`);
+        opponentHP = 0;
+        handleOpponentCardDefeated();
+        renderMoves();
+        renderOpponentMoves();
+        return;
+      }
+
+      const rpsOptions = {};
+      if (isPlayerHdg && isOppOtherFusion) {
+        rpsOptions.playerWinChance = 1 / 3;
+      } else if (isOppHdg && isPlayerOtherFusion) {
+        rpsOptions.playerWinChance = 2 / 3;
+      }
       triggerRockPaperScissors("opponent", (rpsWinner) => {
         move.cooldownRemaining = move.cooldown !== undefined ? move.cooldown : 0;
         move.justUsed = true;
@@ -4580,6 +5226,42 @@ function executeOpponentMove(move) {
           playerHP = 0;
           handlePlayerCardDefeated();
         }
+        renderMoves();
+        renderOpponentMoves();
+      }, rpsOptions);
+      return;
+    }
+
+    // 對手 Driver團合體 (背面) 超華麗紅色自爆（覆蓋我方戰鬥牌）
+    if (isOppDriver && opponentActiveCard.name && opponentActiveCard.name.includes("背面")) {
+      damage = 999999999;
+      playDriverRedExplosionAnimation(true, () => {
+        updateTurnBadge("💥🔥 對手【Driver團合體 (背面)】發動超華麗紅色自爆！巨大紅蓮爆炎覆蓋我方戰鬥牌！造成無限 (999,999,999) 點毀滅傷害！");
+        applyDamage("player", 999999999, opponentStatus, playerStatus);
+        move.cooldownRemaining = move.cooldown !== undefined ? move.cooldown : 0;
+        move.justUsed = true;
+        if (starter === "player") decrementCooldowns();
+        updateFieldStatusTags();
+        if (playerHP <= 0) handlePlayerCardDefeated();
+        renderMoves();
+        renderOpponentMoves();
+      });
+      return;
+    }
+
+    // 對手 黃楷程X大迪克XGay隊友 (背面) 旋轉飛彈 + 黃色華麗爆炸
+    const isOppHdgBack = (isOppHdg && opponentActiveCard.name.includes("背面")) ||
+      (opponentActiveCard && opponentActiveCard.backCard && opponentActiveCard.backCard.name && opponentActiveCard.backCard.name.includes("黃楷程X大迪克XGay隊友"));
+    if (isOppHdgBack) {
+      damage = 999999999;
+      playHuangDiGayFlyingAnimation(true, () => {
+        updateTurnBadge("💥✨ 對手【黃楷程X大迪克XGay隊友 (背面)】發射 AW-PP、HErection、M249、Beehive 旋轉飛往我方！引發黃色華麗爆炸！造成無限 (999,999,999) 點毀滅傷害！");
+        applyDamage("player", 999999999, opponentStatus, playerStatus);
+        move.cooldownRemaining = move.cooldown !== undefined ? move.cooldown : 0;
+        move.justUsed = true;
+        if (starter === "player") decrementCooldowns();
+        updateFieldStatusTags();
+        if (playerHP <= 0) handlePlayerCardDefeated();
         renderMoves();
         renderOpponentMoves();
       });
@@ -4830,7 +5512,25 @@ function executeOpponentMove(move) {
     applyDamage("player", damage, opponentStatus, playerStatus);
 
     // 電腦使用大迪克招式
-    if (move.name && move.name.includes("大迪克壓頂")) {
+    if (move.name && move.name.includes("真屌切")) {
+      triggerScreenShake();
+      updateTurnBadge(`🗡️💥 對手【大迪克】施展【真屌切】！強烈刀光斬擊！造成 ${damage} (5000) 點巨大重創！`);
+    } else if (move.name && move.name.includes("舊電腦之力")) {
+      triggerScreenShake();
+      updateTurnBadge(`💻💥 對手【大迪克】釋放【舊電腦之力】！造成 ${damage} (40) 點傷害！讓我方電腦卡爆 5 秒！`);
+    } else if (move.name && move.name.includes("撞死賽伊德")) {
+      triggerScreenShake();
+      updateTurnBadge(`🚗💨💥💥 對手【大迪克】發動【撞死賽伊德】！開著戰車直接狂暴撞飛我方！造成 ${damage} (7000) 點重創！`);
+    } else if (move.name && (move.name.includes("干你娘") || move.name.includes("豆豆"))) {
+      triggerScreenShake();
+      updateTurnBadge(`🤬⚡💥💥💥 對手【大迪克】爆裂大吼【干你娘】VS豆豆！音波極致暴擊！造成 ${damage} (15000) 點毀滅傷害！`);
+    } else if (move.name && move.name.includes("極限拉扯")) {
+      const oppHeal = Math.min(3000, opponentMaxHP - opponentHP);
+      opponentHP += oppHeal;
+      const oppHpText = document.querySelector("#opponentHealth");
+      if (oppHpText) oppHpText.textContent = opponentStackedCard ? `${opponentHP} / ${opponentMaxHP}` : opponentHP;
+      updateTurnBadge(`🔄🩹 對手【大迪克】施展【極限拉扯】！為自己回復了 ${oppHeal} 點血量！`);
+    } else if (move.name && move.name.includes("大迪克壓頂")) {
       playerStatus.damageHalf = true;
       updateFieldStatusTags();
       triggerScreenShake();
@@ -6051,8 +6751,9 @@ function updateLivePreview() {
     moves.forEach((move) => {
       const item = document.createElement("div");
       const isUltimateDrive = move.name.includes("DRIVE") || move.key === "一起";
-      const isBig = move.isBigMove || move.key === "G" || (move.name && move.name.includes("三角洲"));
-      const isTiny = move.isTinyMove || move.key === "0" || (move.name && move.name.includes("非洲之心"));
+      const isGayCard = Boolean(targetCard && targetCard.name && (targetCard.name.includes("Gay隊友") || targetCard.name.includes("gay隊友")));
+      const isBig = isGayCard && (move.isBigMove || move.key === "G" || (move.name && move.name.includes("三角洲")));
+      const isTiny = isGayCard && (move.isTinyMove || move.key === "0" || (move.name && move.name.includes("非洲之心")));
       let extraClass = "";
       if (isUltimateDrive) extraClass += " ultimate-drive-button";
       if (isBig) extraClass += " move-btn-giant";
