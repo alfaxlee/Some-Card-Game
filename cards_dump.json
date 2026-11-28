@@ -637,5 +637,80 @@
         "specialMechanic": "【迷你0招・偷對方一張牌】神不知鬼不覺偷走對手一張手牌歸我方所有！並造成100點傷害。"
       }
     ]
+  },
+  {
+    "name": "三方勢力",
+    "dikra": "333333333",
+    "chakra": "333333333",
+    "health": "33333",
+    "hasEnergyMeter": false,
+    "passive": "三方勢力超階威壓：凌駕於所有普通合體牌之上的超階霸權！對上普通合體牌絕不進入剪刀石頭布對決，直接高階壓制；但位階低於覺醒合體牌（背面形態）。",
+    "moves": [
+      {
+        "key": "V",
+        "name": "超級自爆",
+        "damage": "∞",
+        "energy": 25,
+        "cooldown": 1,
+        "unlockAfterTurns": 0,
+        "specialMechanic": "【Driver團勢力】超級自爆！引發毀天滅地的核裂變大爆炸，造成無限傷害！"
+      },
+      {
+        "key": "F",
+        "name": "嘟吧嘟",
+        "damage": "∞",
+        "cooldown": 1,
+        "energy": 10,
+        "unlockAfterTurns": 0,
+        "specialMechanic": "【嘟嘟團勢力】嘟吧嘟！爆發嘟嘟合體共鳴神威，造成無限傷害！"
+      },
+      {
+        "key": "G",
+        "name": "三角重干爆之切",
+        "damage": "∞",
+        "cooldown": 1,
+        "energy": 10,
+        "unlockAfterTurns": 0,
+        "specialMechanic": "【黃楷程X大迪克XGay隊友勢力】三角重干爆之切！狂暴雷切干爆，造成無限傷害！"
+      }
+    ],
+    "backCard": {
+      "name": "三方勢力 (背面)",
+      "dikra": "333333333 (覺醒)",
+      "chakra": "終極三合一",
+      "health": "33333",
+      "hasEnergyMeter": false,
+      "hasSanfangBackLayout": true,
+      "passive": "終極奧義領域展開：集三大合體牌之大成！頂部終極奧義DRIVE、左下1+0嘟嘟火車、右下CS2猥褻彈幕！身為最高階至尊牌（Tier 4），代表直接獲勝、打不死、不用讓對方先出招！",
+      "moves": [
+        {
+          "key": "奧義",
+          "name": "終極奧義 DRIVE領域展開",
+          "damage": "∞",
+          "energy": 25,
+          "cooldown": 0,
+          "unlockAfterTurns": 0,
+          "specialMechanic": "【終極奧義】DRIVE領域展開！引爆全宇宙核裂變光芒，造成無限終極傷害！"
+        },
+        {
+          "key": "嘟嘟",
+          "name": "嘟嘟火車 1+0",
+          "damage": "即刻嘟死",
+          "energy": 10,
+          "cooldown": 0,
+          "unlockAfterTurns": 0,
+          "specialMechanic": "【究極嘟之力】嘟嘟火車狂飆！1+0%嘟閃，即刻嘟死一切！"
+        },
+        {
+          "key": "CS2",
+          "name": "CS2猥褻彈道掃射",
+          "damage": "333333333",
+          "energy": 10,
+          "cooldown": 0,
+          "unlockAfterTurns": 0,
+          "specialMechanic": "【CS2猥褻團】AW-PP 致命彈道瞄準與 HErection 密集長方形子彈陣狂暴掃射！"
+        }
+      ]
+    }
   }
 ]

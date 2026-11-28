@@ -3952,3 +3952,505 @@ body.screen-noise-active::after {
   background: rgba(108, 92, 231, 0.3) !important;
   box-shadow: 0 0 10px rgba(162, 155, 254, 0.6) !important;
 }
+
+/* =========================================
+   三方勢力 (背面) 終極奧義 3等份版面樣式
+   上方: 終極奧義 領 展 / 域 開 DRIVE (超大字)
+   左下: 1+0 (大字) 嘟嘟火車 (更大字框在火車頭) 1+0 (大字)
+   右下: CS2 猥褻團 AW-PP+彈道+幾何結構 HErection+長方形子彈
+   ========================================= */
+.battle-card.is-sanfang-back-mode .card-title-row,
+.battle-card.is-sanfang-back-mode .card-stats,
+.battle-card.is-sanfang-back-mode .passive-text {
+  display: none !important;
+}
+
+.battle-card.is-sanfang-back-mode {
+  background: #080512 !important;
+  border: 3.5px solid #ffd700 !important;
+  box-shadow: 0 0 35px rgba(255, 215, 0, 0.65), 0 0 70px rgba(138, 43, 226, 0.5), inset 0 0 30px rgba(0, 0, 0, 0.9) !important;
+  padding: 0.4rem !important;
+  overflow: hidden !important;
+  position: relative !important;
+  animation: sanfangCosmicBorderPulse 4s ease-in-out infinite alternate !important;
+}
+
+@keyframes sanfangCosmicBorderPulse {
+  0% {
+    border-color: #ffd700;
+    box-shadow: 0 0 25px rgba(255, 215, 0, 0.5), 0 0 50px rgba(138, 43, 226, 0.4), inset 0 0 20px rgba(0, 0, 0, 0.85);
+  }
+  50% {
+    border-color: #ff007f;
+    box-shadow: 0 0 35px rgba(255, 0, 127, 0.6), 0 0 70px rgba(0, 255, 255, 0.5), inset 0 0 25px rgba(255, 215, 0, 0.2);
+  }
+  100% {
+    border-color: #00ffff;
+    box-shadow: 0 0 40px rgba(0, 255, 255, 0.7), 0 0 80px rgba(255, 215, 0, 0.6), inset 0 0 30px rgba(138, 43, 226, 0.3);
+  }
+}
+
+.sanfang-back-container {
+  position: relative;
+  width: 100%;
+  min-height: 380px;
+  background: radial-gradient(ellipse at 50% 25%, #180d2a 0%, #0c0817 55%, #05030a 100%);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  user-select: none;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+/* 點擊出招區塊通用外觀 */
+.sanfang-section-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  width: 100%;
+}
+
+.sanfang-section-btn.is-clickable {
+  cursor: pointer;
+  transition: all 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.sanfang-section-btn.is-clickable:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 20px rgba(255, 215, 0, 0.25);
+  transform: scale(1.015);
+}
+
+.sanfang-section-btn.is-clickable:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.sanfang-section-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.sanfang-cooling-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.88);
+  border: 1px solid #ff4757;
+  color: #ff6b81;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  z-index: 20;
+  pointer-events: none;
+  box-shadow: 0 0 10px rgba(255, 71, 87, 0.6);
+}
+
+/* -----------------------------------------
+   上方區塊: 終極奧義 領 展 / 域 開 DRIVE (超大字)
+   ----------------------------------------- */
+.sanfang-top-section {
+  width: 100%;
+  height: 44%;
+  min-height: 165px;
+  border-bottom: 2px solid rgba(255, 215, 0, 0.55);
+  background: linear-gradient(180deg, rgba(35, 18, 65, 0.45) 0%, rgba(15, 8, 28, 0.75) 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0.45rem 0.5rem;
+  box-sizing: border-box;
+  position: relative;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+}
+
+.sanfang-top-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 30%, rgba(255, 215, 0, 0.12) 0%, transparent 70%);
+}
+
+.sanfang-ultimate-title {
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: #ffd32a;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  text-shadow: 0 0 8px #ffa801, 0 0 16px #ff3f34;
+  margin-bottom: 0.15rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.sanfang-ultimate-title::before,
+.sanfang-ultimate-title::after {
+  content: "✦";
+  font-size: 0.75rem;
+  color: #ff5e57;
+  animation: duduSparkleTwinkle 1.8s infinite alternate;
+}
+
+.sanfang-domain-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  column-gap: 5.5rem;
+  row-gap: 0.1rem;
+  width: 85%;
+  justify-items: center;
+  align-items: center;
+}
+
+.domain-char {
+  font-family: "PingFang TC", "Noto Serif TC", "Microsoft JhengHei", serif;
+  font-size: 1.35rem;
+  font-weight: 950;
+  color: #ffffff;
+  text-shadow: 0 0 10px #ff3838, 0 0 20px #67e6dc;
+  letter-spacing: 0.05em;
+}
+
+.char-ling { justify-self: end; padding-right: 0.6rem; color: #ffcccc; }
+.char-zhan { justify-self: start; padding-left: 0.6rem; color: #dff9fb; }
+.char-yu   { justify-self: end; padding-right: 0.6rem; color: #ffcccc; }
+.char-kai  { justify-self: start; padding-left: 0.6rem; color: #dff9fb; }
+
+.drive-huge-text {
+  font-family: "Impact", "Arial Black", sans-serif;
+  font-size: 2.45rem;
+  font-weight: 950;
+  letter-spacing: 0.22em;
+  line-height: 1;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #ffffff 0%, #fffa65 25%, #ff9f1a 65%, #ff3838 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.95)) drop-shadow(0 0 25px rgba(255, 56, 56, 0.8));
+  margin-top: 0.1rem;
+  transform: scaleY(1.08);
+  animation: driveTextBreathing 2.2s ease-in-out infinite alternate;
+}
+
+@keyframes driveTextBreathing {
+  0% {
+    filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.8)) drop-shadow(0 0 20px rgba(255, 56, 56, 0.7));
+    transform: scaleY(1.08) scaleX(1);
+  }
+  100% {
+    filter: drop-shadow(0 0 15px rgba(255, 255, 255, 1)) drop-shadow(0 0 35px rgba(255, 159, 26, 0.95));
+    transform: scaleY(1.12) scaleX(1.03);
+  }
+}
+
+/* -----------------------------------------
+   下方整體容器: 左下 嘟嘟火車 1+0 | 右下 CS2 猥褻團
+   ----------------------------------------- */
+.sanfang-bottom-row {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  min-height: 215px;
+  position: relative;
+}
+
+/* -----------------------------------------
+   左下方區塊: 1+0 (大字) 嘟嘟火車 (更大字框在火車頭) 1+0 (大字)
+   ----------------------------------------- */
+.sanfang-bottom-left {
+  width: 50%;
+  border-right: 2px dashed rgba(255, 215, 0, 0.45);
+  background: linear-gradient(135deg, rgba(8, 25, 45, 0.5) 0%, rgba(4, 12, 22, 0.8) 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.45rem 0.3rem;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.sanfang-big-num {
+  font-family: "Impact", "Arial Black", sans-serif;
+  font-size: 1.45rem;
+  font-weight: 950;
+  letter-spacing: 0.1em;
+  color: #00d2d3;
+  text-shadow: 0 0 10px #00ffff, 0 0 20px #10ac84, 0 0 30px #01a3a4;
+  line-height: 1.1;
+}
+
+/* 框在火車頭裡面的嘟嘟火車 */
+.train-head-frame {
+  position: relative;
+  width: 92%;
+  padding: 0.55rem 0.35rem 0.45rem 0.35rem;
+  background: linear-gradient(180deg, #1b263b 0%, #0d1b2a 100%);
+  border: 2.5px solid #00d2d3;
+  border-radius: 8px 18px 6px 6px;
+  box-shadow: 0 0 16px rgba(0, 210, 211, 0.6), inset 0 0 12px rgba(0, 255, 255, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0.3rem 0;
+  box-sizing: border-box;
+}
+
+/* 火車頭煙囪與頂部駕駛艙造型 */
+.train-head-frame::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 15%;
+  width: 14px;
+  height: 12px;
+  background: #00d2d3;
+  border-radius: 3px 3px 0 0;
+  box-shadow: 0 -2px 6px rgba(0, 255, 255, 0.8);
+}
+
+/* 火車頭煙霧 */
+.train-chimney-smoke {
+  position: absolute;
+  top: -24px;
+  left: 10%;
+  font-size: 0.85rem;
+  color: #c7ecee;
+  animation: duduConeFlicker 0.4s infinite alternate;
+  pointer-events: none;
+}
+
+/* 火車頭排障器 V 型下擺 */
+.train-cowcatcher {
+  position: absolute;
+  bottom: -9px;
+  left: 20%;
+  right: 20%;
+  height: 8px;
+  background: repeating-linear-gradient(
+    45deg,
+    #ff9f43,
+    #ff9f43 4px,
+    #1e272e 4px,
+    #1e272e 8px
+  );
+  border: 1px solid #ff9f43;
+  border-radius: 2px;
+  box-shadow: 0 2px 6px rgba(255, 159, 67, 0.7);
+}
+
+/* 火車頭輪子 */
+.train-wheels-row {
+  position: absolute;
+  bottom: -6px;
+  left: 6%;
+  right: 6%;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.train-wheel {
+  width: 10px;
+  height: 10px;
+  background: radial-gradient(circle at 40% 40%, #fffa65, #ff9f1a 60%, #333 100%);
+  border-radius: 50%;
+  border: 1.5px solid #00d2d3;
+  box-shadow: 0 0 6px #00ffff;
+  animation: duduWheelSpin 0.3s linear infinite;
+}
+
+.dudu-train-huge-text {
+  font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+  font-size: 1.55rem;
+  font-weight: 950;
+  color: #fffa65;
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 10px #ff9f1a, 0 0 20px #ff3838, 0 0 30px #ffd700;
+  white-space: nowrap;
+  line-height: 1.15;
+}
+
+/* -----------------------------------------
+   右下方區塊: CS2 猥褻團 AW-PP+彈道+幾何結構 HErection+長方形子彈
+   ----------------------------------------- */
+.sanfang-bottom-right {
+  width: 50%;
+  background: linear-gradient(135deg, rgba(35, 12, 25, 0.5) 0%, rgba(18, 5, 12, 0.8) 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0.35rem 0.4rem;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.cs2-header-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+  margin-bottom: 0.2rem;
+}
+
+.cs2-title {
+  font-family: "Impact", "Arial Black", sans-serif;
+  font-size: 1.15rem;
+  font-weight: 950;
+  color: #ff9f43;
+  letter-spacing: 0.15em;
+  text-shadow: 0 0 8px #ff793f, 0 0 16px #ff5252;
+}
+
+.weixie-title {
+  font-size: 0.88rem;
+  font-weight: 900;
+  color: #ff6b81;
+  letter-spacing: 0.18em;
+  text-shadow: 0 0 8px #ff4757, 0 0 16px #c44569;
+}
+
+.cs2-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  margin: 0.25rem 0;
+  gap: 0.35rem;
+  box-sizing: border-box;
+}
+
+.sanfang-thumb-img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  border-radius: 6px;
+  border: 1.5px solid rgba(255, 215, 0, 0.7);
+  background: rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 8px rgba(255, 159, 67, 0.6);
+  flex-shrink: 0;
+}
+
+/* 彈道軌跡線 */
+.awp-trajectory-beam {
+  display: flex;
+  align-items: center;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.trajectory-dash-line {
+  width: 24px;
+  height: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    #00ffff 0px,
+    #00ffff 4px,
+    transparent 4px,
+    transparent 8px
+  );
+  box-shadow: 0 0 6px #00ffff;
+  animation: trajectoryBeamFlow 0.5s linear infinite;
+}
+
+@keyframes trajectoryBeamFlow {
+  0% { opacity: 0.6; }
+  100% { opacity: 1; }
+}
+
+.trajectory-arrow {
+  color: #00ffff;
+  font-size: 0.65rem;
+  margin-left: -2px;
+  text-shadow: 0 0 6px #00ffff;
+}
+
+/* 長方形在上面，球在右下與左下 (幾何結構) */
+.dick-geometry-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0.1rem;
+}
+
+.geo-rect-shaft {
+  width: 11px;
+  height: 22px;
+  background: linear-gradient(180deg, #ff9ff3 0%, #f368e0 60%, #ff4757 100%);
+  border-radius: 6px 6px 0 0;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 0 8px rgba(255, 159, 243, 0.9);
+}
+
+.geo-balls-pair {
+  display: flex;
+  gap: 3px;
+  margin-top: -3px;
+}
+
+.geo-ball {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff9ff3, #f368e0 55%, #c0392b 100%);
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 0 7px rgba(255, 107, 107, 0.9);
+}
+
+/* HErection 縮圖右側：很多長方形子彈陣列 */
+.bullets-barrage-container {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 3px;
+  align-items: center;
+  justify-items: center;
+  flex: 1;
+}
+
+.bullet-rect {
+  width: 10px;
+  height: 5px;
+  background: linear-gradient(90deg, #ffeaa7 0%, #fdcb6e 60%, #e17055 100%);
+  border: 1px solid #fff275;
+  border-radius: 2px;
+  box-shadow: 0 0 5px rgba(255, 215, 0, 0.8);
+  animation: bulletGleam 0.7s infinite alternate ease-in-out;
+}
+
+.bullet-rect:nth-child(even) {
+  animation-delay: 0.2s;
+}
+
+.bullet-rect:nth-child(3n) {
+  animation-delay: 0.4s;
+}
+
+@keyframes bulletGleam {
+  0% {
+    filter: brightness(0.9);
+    transform: scale(0.96);
+  }
+  100% {
+    filter: brightness(1.3);
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.95);
+    transform: scale(1.05);
+  }
+}
+

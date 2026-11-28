@@ -129,6 +129,7 @@ let playerDiFlashActive = false; // 大迪克背面 100% 迪閃覺醒 (全隊傷
 let opponentDiFlashActive = false; // 對手大迪克背面 100% 迪閃覺醒 (全隊傷害 x1.5)
 let currentTurn = "player"; // "player" or "opponent"
 let starter = "player"; // 誰是這場戰鬥的先發
+let isWaitingForLowerTierFirstAttack = false; // 階位禮讓鎖定：防止手速快搶先攻擊
 let gameOver = false;
 
 const defaultCards = [
@@ -638,6 +639,81 @@ const defaultCards = [
       },
     ],
   },
+  {
+    name: "三方勢力",
+    dikra: "333333333",
+    chakra: "333333333",
+    health: "33333",
+    hasEnergyMeter: false,
+    passive: "三方勢力超階威壓：凌駕於所有普通合體牌之上的超階霸權！對上普通合體牌絕不進入剪刀石頭布對決，直接高階壓制；但位階低於覺醒合體牌（背面形態）。",
+    moves: [
+      {
+        key: "V",
+        name: "超級自爆",
+        damage: "∞",
+        energy: 25,
+        cooldown: 1,
+        unlockAfterTurns: 0,
+        specialMechanic: "【Driver團勢力】超級自爆！引發毀天滅地的核裂變大爆炸，造成無限傷害！",
+      },
+      {
+        key: "F",
+        name: "嘟吧嘟",
+        damage: "∞",
+        cooldown: 1,
+        energy: 10,
+        unlockAfterTurns: 0,
+        specialMechanic: "【嘟嘟團勢力】嘟吧嘟！爆發嘟嘟合體共鳴神威，造成無限傷害！",
+      },
+      {
+        key: "G",
+        name: "三角重干爆之切",
+        damage: "∞",
+        cooldown: 1,
+        energy: 10,
+        unlockAfterTurns: 0,
+        specialMechanic: "【黃楷程X大迪克XGay隊友勢力】三角重干爆之切！狂暴雷切干爆，造成無限傷害！",
+      },
+    ],
+    backCard: {
+      name: "三方勢力 (背面)",
+      dikra: "333333333 (覺醒)",
+      chakra: "終極三合一",
+      health: "33333",
+      hasEnergyMeter: false,
+      hasSanfangBackLayout: true,
+      passive: "終極奧義領域展開：集三大合體牌之大成！頂部終極奧義DRIVE、左下1+0嘟嘟火車、右下CS2猥褻彈幕！身為最高階至尊牌（Tier 4），代表直接獲勝、打不死、不用讓對方先出招！",
+      moves: [
+        {
+          key: "奧義",
+          name: "終極奧義 DRIVE領域展開",
+          damage: "∞",
+          energy: 25,
+          cooldown: 0,
+          unlockAfterTurns: 0,
+          specialMechanic: "【終極奧義】DRIVE領域展開！引爆全宇宙核裂變光芒，造成無限終極傷害！",
+        },
+        {
+          key: "嘟嘟",
+          name: "嘟嘟火車 1+0",
+          damage: "即刻嘟死",
+          energy: 10,
+          cooldown: 0,
+          unlockAfterTurns: 0,
+          specialMechanic: "【究極嘟之力】嘟嘟火車狂飆！1+0%嘟閃，即刻嘟死一切！",
+        },
+        {
+          key: "CS2",
+          name: "CS2猥褻彈道掃射",
+          damage: "333333333",
+          energy: 10,
+          cooldown: 0,
+          unlockAfterTurns: 0,
+          specialMechanic: "【CS2猥褻團】AW-PP 致命彈道瞄準與 HErection 密集長方形子彈陣狂暴掃射！",
+        },
+      ],
+    },
+  },
 ];
 
 // 規範化卡牌屬性與特殊機制解析（尊重使用者自訂內容，不隨意覆蓋）
@@ -646,6 +722,28 @@ function normalizeCard(card) {
   const isRaiche = card.name && card.name.includes("雷切小弟弟");
   if (isRaiche) {
     card.hasEnergyMeter = true;
+  }
+
+  // 三方勢力 機制規範化
+  if (card.name && card.name.includes("三方勢力")) {
+    if (card.name.includes("背面")) {
+      card.hasSanfangBackLayout = true;
+    }
+    if (card.dikra === "33333" && card.health === "333333333") {
+      card.dikra = "333333333";
+      card.health = "33333";
+    }
+    if (!card.passive || card.passive === "自訂被動技能效果") {
+      card.passive = card.name.includes("背面")
+        ? "終極奧義領域展開：集三大合體牌之大成！頂部終極奧義DRIVE、左下1+0嘟嘟火車、右下CS2猥褻彈幕！身為最高階至尊牌（Tier 4），代表直接獲勝、打不死、不用讓對方先出招！"
+        : "三方勢力超階威壓：凌駕於所有普通合體牌之上的超階霸權！對上普通合體牌絕不進入剪刀石頭布對決，直接高階壓制；但位階低於覺醒合體牌（背面形態）。";
+    }
+    if (!card.backCard && !card.name.includes("背面")) {
+      const def = defaultCards.find((c) => c && c.name === "三方勢力");
+      if (def && def.backCard) {
+        card.backCard = JSON.parse(JSON.stringify(def.backCard));
+      }
+    }
   }
 
   // Gay隊友機制規範化 (不顯示查克拉、G招大大的、0招小小的)
@@ -932,8 +1030,9 @@ function loadCustomCards() {
         }
 
         // Gay隊友機制修飾與同步（不顯示查克拉、G招大大的、0招小小的）
-        const gayDef = defaultCards.find((c) => c && c.name && (c.name.includes("Gay隊友") || c.name.includes("gay隊友")));
-        let gaySaved = parsed.find((c) => c && c.name && (c.name.includes("Gay隊友") || c.name.includes("gay隊友")));
+        const isPureGayCard = (c) => Boolean(c && c.name && (c.name.includes("Gay隊友") || c.name.includes("gay隊友")) && !c.name.includes("X"));
+        const gayDef = defaultCards.find(isPureGayCard);
+        let gaySaved = parsed.find(isPureGayCard);
         if (!gaySaved && gayDef) {
           parsed.push(JSON.parse(JSON.stringify(gayDef)));
         } else if (gaySaved && gayDef) {
@@ -952,6 +1051,24 @@ function loadCustomCards() {
                 m.specialMechanic = "【迷你0招・偷對方一張牌】神不知鬼不覺偷走對手一張手牌歸我方所有！並造成100點傷害。";
               }
             });
+          }
+        }
+
+        // 三方勢力機制修飾與同步
+        const sanfangDef = defaultCards.find((c) => c && c.name && c.name.includes("三方勢力"));
+        let sanfangSaved = parsed.find((c) => c && c.name && c.name.includes("三方勢力"));
+        if (!sanfangSaved && sanfangDef) {
+          parsed.push(JSON.parse(JSON.stringify(sanfangDef)));
+        } else if (sanfangSaved && sanfangDef) {
+          if (sanfangSaved.dikra === "33333" && sanfangSaved.health === "333333333") {
+            sanfangSaved.dikra = "333333333";
+            sanfangSaved.health = "33333";
+          }
+          if (!sanfangSaved.passive || sanfangSaved.passive === "自訂被動技能效果") {
+            sanfangSaved.passive = sanfangDef.passive;
+          }
+          if (!sanfangSaved.backCard && sanfangDef.backCard) {
+            sanfangSaved.backCard = JSON.parse(JSON.stringify(sanfangDef.backCard));
           }
         }
 
@@ -2412,6 +2529,26 @@ function playDuduTrainFlyingAnimation(isOpponent, onFinish) {
   animId = requestAnimationFrame(render);
 }
 
+// 三方勢力（正面與背面）招式對應三大原牌神級特效分發器：
+// 1. DRIVE / 超級自爆 -> Driver團合體超華麗紅色爆炎自爆特效
+// 2. 嘟嘟火車 / 嘟吧嘟 -> 嘟嘟團合體時空特快列車飛馳衝擊特效
+// 3. CS2猥褻彈道 / 三角重干爆之切 -> 黃楷程X大迪克XGay隊友 武器飛轉黃色華麗爆炸特效
+function playSanfangMoveAnimation(selectedMove, isOpponent, onFinish) {
+  const mName = (selectedMove && selectedMove.name) || "";
+  const mKey = (selectedMove && selectedMove.key) || "";
+
+  const isDudu = mName.includes("嘟嘟") || mName.includes("火車") || mName.includes("嘟吧嘟") || mKey === "嘟嘟" || mKey === "F";
+  const isCs2 = mName.includes("CS2") || mName.includes("猥褻") || mName.includes("彈道") || mName.includes("四連裝") || mName.includes("三角重干爆之切") || mName.includes("干爆") || mKey === "CS2" || mKey === "G";
+
+  if (isDudu) {
+    playDuduTrainFlyingAnimation(isOpponent, onFinish);
+  } else if (isCs2) {
+    playHuangDiGayFlyingAnimation(isOpponent, onFinish);
+  } else {
+    playDriverRedExplosionAnimation(isOpponent, onFinish);
+  }
+}
+
 // 將對手（電腦）的招式順序隨機洗牌打亂
 function scrambleOpponentMoves() {
   opponentMovesScrambled = true;
@@ -2448,6 +2585,7 @@ function startBattleSession() {
   opponentStackedMaxHP = 0;
   starter = "player";
   currentTurn = "player";
+  isWaitingForLowerTierFirstAttack = false;
   playerStatus = { defense: 0, damageHalf: false, stunned: false };
   opponentStatus = { defense: 0, damageHalf: false, stunned: false };
   playerCardDamageMult = 1;
@@ -2684,13 +2822,14 @@ function playCard(index) {
   }
 
   renderHand();
-  renderMoves();
   updateFieldStatusTags();
 
-  // 檢查是否有一方是合體牌、一方是個體牌：只要有合體牌在場，都是先讓個體牌發招！
+  // 優先檢查階位禮讓規則：若我方階位高於對手，先鎖定回合並讓對手先攻！
   if (checkAndEnforceComboCardTurnOrder()) {
     return;
   }
+
+  renderMoves();
 
   // 若回合處於玩家回合，提示玩家
   if (currentTurn === "player") {
@@ -2701,33 +2840,110 @@ function playCard(index) {
   }
 }
 
-// 判定是否為合體牌（Driver團合體、嘟嘟團合體等）
+// 判定是否為合體牌或超階牌（Driver團合體、嘟嘟團合體、黃楷程X大迪克XGay隊友、三方勢力等）
 function isComboCard(card) {
   if (!card || !card.name) return false;
-  return card.name.includes("合體") || Boolean(card.hasDuduLayout) || Boolean(card.hasDuduBackLayout) || Boolean(card.hasPosterArt) || Array.isArray(card.members);
+  return (
+    card.name.includes("合體") ||
+    card.name.includes("三方勢力") ||
+    card.name.includes("黃楷程X大迪克XGay隊友") ||
+    card.name.includes("CS2猥褻團") ||
+    Boolean(card.hasDuduLayout) ||
+    Boolean(card.hasDuduBackLayout) ||
+    Boolean(card.hasPosterArt) ||
+    Array.isArray(card.members)
+  );
 }
 
-// 只要有合體牌在場，都是先讓個體牌發招
+// 判定卡牌位階：
+// 0: 普通個體牌
+// 1: 普通合體牌（正面形態，如嘟嘟團合體正面、Driver團合體正面、黃楷程X大迪克XGay隊友正面）
+// 2: 超階牌（三方勢力正面：高於普通合體牌，絕不進入剪刀石頭布；低於覺醒合體牌）
+// 3: 覺醒合體牌（普通合體牌背面形態，如嘟嘟火車、Driver自爆、CS2猥褻團）
+// 4: 終極超階牌（三方勢力背面形態：集三大合體牌之大成，凌駕於所有覺醒合體牌之上！）
+function getCardTier(card) {
+  if (!card || !card.name) return 0;
+  // 4: 終極超階牌（三方勢力背面）
+  const isSanfangBack = (card.name.includes("三方勢力") && card.name.includes("背面")) || Boolean(card.hasSanfangBackLayout);
+  if (isSanfangBack) {
+    return 4;
+  }
+  const isBack = card.name.includes("背面") || card.name.includes("CS2猥褻團") || card.isFullyInvincible || Boolean(card.hasDuduBackLayout);
+  if (isBack && isComboCard(card)) {
+    return 3;
+  }
+  if (card.name.includes("三方勢力")) {
+    return 2;
+  }
+  if (isComboCard(card)) {
+    return 1;
+  }
+  return 0;
+}
+
+// 階位禮讓規則：階位較高的卡牌必須先禮讓階位較低的卡牌先攻發招！
 function checkAndEnforceComboCardTurnOrder() {
   if (!activePlayerCard || !opponentActiveCard || gameOver) return false;
-  const playerIsCombo = isComboCard(activePlayerCard);
-  const oppIsCombo = isComboCard(opponentActiveCard);
+  const playerTier = getCardTier(activePlayerCard);
+  const oppTier = getCardTier(opponentActiveCard);
 
-  if (playerIsCombo && !oppIsCombo) {
-    // 我方是合體牌，對方是個體牌 -> 必定先讓對方個體牌先攻發招！
+  const tierNames = {
+    0: "普通個體牌",
+    1: "普通合體牌",
+    2: "超階牌",
+    3: "覺醒合體牌",
+    4: "終極超階牌",
+  };
+
+  // Tier 4（三方勢力背面）至高神權：不用讓對方先出招，直接掌控先攻！
+  if (playerTier === 4 && oppTier !== 4) {
+    starter = "player";
+    currentTurn = "player";
+    isWaitingForLowerTierFirstAttack = false;
+    updateTurnBadge(`🌌👑💥【Tier 4 終極超階牌】三方勢力(背面) 威臨全場！【打不死・直接獲勝】！不用讓對方先出招，由我方直接掌控先攻！請選擇技能出招`);
+    renderMoves();
+    renderOpponentMoves();
+    updateBattleCardsVisual();
+    return false;
+  }
+  if (oppTier === 4 && playerTier !== 4) {
     starter = "opponent";
     currentTurn = "opponent";
-    updateTurnBadge(`⚔️ 檢測到場上有合體牌【${activePlayerCard.name}】！依戰鬥規則，由個體牌【${opponentActiveCard.name}】先攻發招！`);
+    isWaitingForLowerTierFirstAttack = false;
+    updateTurnBadge(`🌌👑💥【Tier 4 終極超階牌】對手三方勢力(背面) 威臨全場！不用禮讓，由對手直接先攻！`);
     renderMoves();
     renderOpponentMoves();
     updateBattleCardsVisual();
     setTimeout(opponentTurn, 1000);
     return true;
-  } else if (!playerIsCombo && oppIsCombo) {
-    // 對方是合體牌，我方是個體牌 -> 必定先讓我方個體牌先攻發招！
+  }
+
+  if (playerTier > oppTier) {
+    // 我方階位較高，對手階位較低 -> 我方必定先禮讓對手先攻發招！
+    starter = "opponent";
+    currentTurn = "opponent";
+    isWaitingForLowerTierFirstAttack = true;
+    updateTurnBadge(`⚔️【階位禮讓】我方【${activePlayerCard.name}】（${tierNames[playerTier]}）階位高於對手【${opponentActiveCard.name}】（${tierNames[oppTier]}）！依戰鬥法則，由階位較低者先攻發招！`);
+    renderMoves();
+    renderOpponentMoves();
+    updateBattleCardsVisual();
+
+    // 硬核封鎖：立即禁用我方所有招式按鈕，防止手速快搶先出招
+    const moveButtons = document.querySelectorAll("#moveList .move-button");
+    moveButtons.forEach((btn) => {
+      btn.disabled = true;
+      btn.classList.add("cooling");
+    });
+
+    setTimeout(opponentTurn, 1000);
+    return true;
+  } else if (playerTier < oppTier) {
+    // 對手階位較高，我方階位較低 -> 對手必定先禮讓我方先攻發招！
     starter = "player";
-    currentTurn = "player";
-    updateTurnBadge(`⚔️ 檢測到場上有合體牌【${opponentActiveCard.name}】！依戰鬥規則，由個體牌【${activePlayerCard.name}】先攻發招！請選擇技能出招`);
+    isWaitingForLowerTierFirstAttack = false; // 解除階位禮讓鎖定，對手低階位已完成先攻
+  currentTurn = "player";
+    isWaitingForLowerTierFirstAttack = false;
+    updateTurnBadge(`⚔️【階位禮讓】對手【${opponentActiveCard.name}】（${tierNames[oppTier]}）階位高於我方【${activePlayerCard.name}】（${tierNames[playerTier]}）！依戰鬥法則，由階位較低的我方先攻發招！請選擇技能出招`);
     renderMoves();
     renderOpponentMoves();
     updateBattleCardsVisual();
@@ -3037,6 +3253,43 @@ function checkHuangDiGayComboMembers(hand) {
   };
 }
 
+// 檢查手牌（或堆疊牌）是否集齊三大合體牌（Driver團合體、嘟嘟團合體、黃楷程X大迪克XGay隊友）
+function checkSanfangComboMembers(handCards) {
+  const cards = [
+    ...(Array.isArray(handCards) ? handCards : []),
+    playerStackedCard,
+  ].filter(Boolean);
+
+  // 1. Driver 團合體
+  const hasDriver = cards.some(
+    (c) => c && c.name && c.name.includes("Driver") && c.name.includes("合體")
+  );
+
+  // 2. 嘟嘟團合體
+  const hasDudu = cards.some(
+    (c) => c && c.name && (c.name.includes("嘟嘟團合體") || (c.name.includes("嘟嘟") && c.name.includes("合體")))
+  );
+
+  // 3. 黃楷程X大迪克XGay隊友
+  const hasHdg = cards.some(
+    (c) =>
+      c &&
+      c.name &&
+      (c.name.includes("黃楷程X大迪克XGay隊友") ||
+        (c.name.includes("黃楷程") && c.name.includes("大迪克")))
+  );
+
+  const missing = [];
+  if (!hasDriver) missing.push("Driver團合體");
+  if (!hasDudu) missing.push("嘟嘟團合體");
+  if (!hasHdg) missing.push("黃楷程X大迪克XGay隊友");
+
+  return {
+    canFlip: missing.length === 0,
+    missing,
+  };
+}
+
 // 雙面卡翻面切換
 function flipActivePlayerCard() {
   if (!activePlayerCard || !activePlayerCard.backCard) return;
@@ -3044,6 +3297,7 @@ function flipActivePlayerCard() {
   const isDriverCard = activePlayerCard.name && activePlayerCard.name.includes("Driver");
   const isDuduCard = activePlayerCard.name && activePlayerCard.name.includes("嘟嘟團合體");
   const isHdgCard = activePlayerCard.name && activePlayerCard.name.includes("黃楷程X大迪克XGay隊友");
+  const isSanfangCard = activePlayerCard.name && activePlayerCard.name.includes("三方勢力");
   const isCurrentlyFront = !activePlayerCard.name.includes("背面");
 
   // 若為 Driver 團合體 且準備從正面翻面至背面，必須集齊手牌所有 4 位團員！
@@ -3079,6 +3333,19 @@ function flipActivePlayerCard() {
     }
   }
 
+  // 若為 三方勢力 且準備從正面翻面至背面，必須集滿三大合體牌！
+  if (isSanfangCard && isCurrentlyFront) {
+    const check = checkSanfangComboMembers(playerHandCards);
+    if (!check.canFlip) {
+      triggerScreenShake();
+      const missingText = check.missing.length <= 2
+        ? `目前缺少：${check.missing.join("、")}！`
+        : `目前缺少全部 3 張合體牌！`;
+      updateTurnBadge(`🔒【無法翻面】三方勢力翻面必須集滿三大合體牌（Driver團合體、嘟嘟團合體、黃楷程X大迪克XGay隊友）！${missingText}`);
+      return;
+    }
+  }
+
   const oldCard = JSON.parse(JSON.stringify(activePlayerCard));
   const newFront = JSON.parse(JSON.stringify(activePlayerCard.backCard));
 
@@ -3101,6 +3368,12 @@ function flipActivePlayerCard() {
     updateTurnBadge("⚡🌟【大迪克】覺醒翻面！顯現【迪克拉繼承者之力】！100%迪閃蓄勢待發！");
   } else if (activePlayerCard.name && activePlayerCard.name.includes("大迪克") && !isCurrentlyFront) {
     updateTurnBadge("🔄 大迪克翻回正面基礎形態。");
+  } else if (isSanfangCard && isCurrentlyFront) {
+    activePlayerCard.isFullyInvincible = true;
+    updateTurnBadge("🌌👑💥【Tier 4 至尊神階・直接獲勝】集齊三大合體牌！三方勢力翻面覺醒！【打不死・不用讓對方先出招】！出招直接取得全場總勝利！");
+  } else if (isSanfangCard && !isCurrentlyFront) {
+    activePlayerCard.isFullyInvincible = false;
+    updateTurnBadge("🔄 三方勢力翻回正面基礎形態。");
   } else {
     updateTurnBadge(`🔄 雙面卡翻轉！【${oldCard.name}】翻轉為【${activePlayerCard.name}】形態！`);
   }
@@ -3113,9 +3386,13 @@ function flipActivePlayerCard() {
   playerMoves = createBattleMoves(activePlayerCard);
 
   updateBattleCardsVisual();
+  // 先檢查階位禮讓：若翻面後我方階位高於對手，立即鎖定並禮讓對手先攻，嚴防手速快搶點！
+  if (checkAndEnforceComboCardTurnOrder()) {
+    triggerScreenShake();
+    return;
+  }
   renderMoves();
   triggerScreenShake();
-  checkAndEnforceComboCardTurnOrder();
 }
 
 // 更新場上雙卡出戰與雙面卡視覺（獨立雙卡展示、雙面卡翻面資訊與行動狀態標籤）
@@ -3197,6 +3474,7 @@ function updateBattleCardsVisual() {
       const isDriverCard = activePlayerCard.name && activePlayerCard.name.includes("Driver");
       const isDuduCard = activePlayerCard.name && activePlayerCard.name.includes("嘟嘟團合體");
       const isHdgCard = activePlayerCard.name && activePlayerCard.name.includes("黃楷程X大迪克XGay隊友");
+      const isSanfangCard = activePlayerCard.name && activePlayerCard.name.includes("三方勢力");
       const isCurrentlyFront = !activePlayerCard.name.includes("背面");
       let flipBtnText = "🔄 翻轉卡牌";
       let btnClass = "stack-swap-btn";
@@ -3238,6 +3516,22 @@ function updateBattleCardsVisual() {
             : `🔒 翻面合體 (缺: ${check.missing.join("、")})`;
           btnTitle = `缺少成員：${check.missing.join("、")}`;
         }
+      } else if (isSanfangCard && isCurrentlyFront) {
+        const check = checkSanfangComboMembers(playerHandCards);
+        if (check.canFlip) {
+          flipBtnText = "🌟 三團已齊！翻面終極奧義！";
+          btnClass += " flip-ready-btn";
+          btnTitle = "三大合體牌（Driver團合體、嘟嘟團合體、黃楷程X大迪克XGay隊友）已集齊！可翻面釋放三方勢力終極奧義！";
+        } else {
+          flipBtnText = check.missing.length > 2
+            ? `🔒 翻面合體 (缺: 3張合體牌)`
+            : `🔒 翻面合體 (缺: ${check.missing.join("、")})`;
+          btnTitle = `缺少三大合體牌：${check.missing.join("、")}`;
+        }
+      } else if (isSanfangCard && !isCurrentlyFront) {
+        flipBtnText = "🔄 翻回三方勢力正面";
+        btnClass += " flip-ready-btn";
+        btnTitle = "翻回正面形態";
       } else if (activePlayerCard.name && activePlayerCard.name.includes("大迪克")) {
         flipBtnText = isCurrentlyFront ? "⚡ 覺醒翻面 (迪克拉繼承者之力)" : "🔄 翻回大迪克正面";
         btnClass += " flip-ready-btn";
@@ -3288,6 +3582,10 @@ function updateBattleCardsVisual() {
     // 若為大迪克（背面），切換 is-dadike-back-mode 專屬滿版神聖雷光樣式
     const isDadikeBackActive = activePlayerCard && activePlayerCard.name && activePlayerCard.name.includes("大迪克") && activePlayerCard.name.includes("背面");
     cardPanelEl.classList.toggle("is-dadike-back-mode", Boolean(isDadikeBackActive));
+
+    // 若為三方勢力（背面），切換 is-sanfang-back-mode 終極奧義三等份版面
+    const isSanfangBackActive = activePlayerCard && (activePlayerCard.hasSanfangBackLayout || (activePlayerCard.name && activePlayerCard.name.includes("三方勢力") && activePlayerCard.name.includes("背面")));
+    cardPanelEl.classList.toggle("is-sanfang-back-mode", Boolean(isSanfangBackActive));
 
     const nameEl = document.querySelector("#cardName");
     if (nameEl) {
@@ -3377,6 +3675,10 @@ function updateBattleCardsVisual() {
     // 若對手為大迪克（背面），切換 is-dadike-back-mode
     const isOppDadikeBack = opponentActiveCard && opponentActiveCard.name && opponentActiveCard.name.includes("大迪克") && opponentActiveCard.name.includes("背面");
     oppCardPanelEl.classList.toggle("is-dadike-back-mode", Boolean(isOppDadikeBack));
+
+    // 若對手為三方勢力（背面），切換 is-sanfang-back-mode
+    const isOppSanfangBack = opponentActiveCard && (opponentActiveCard.hasSanfangBackLayout || (opponentActiveCard.name && opponentActiveCard.name.includes("三方勢力") && opponentActiveCard.name.includes("背面")));
+    oppCardPanelEl.classList.toggle("is-sanfang-back-mode", Boolean(isOppSanfangBack));
 
     const oppNameEl = document.querySelector("#opponentCardName");
     if (oppNameEl) {
@@ -3669,6 +3971,122 @@ function createDadikeBackElement(card, isInteractive, move) {
   return container;
 }
 
+// 三方勢力 (背面) 終極奧義 3等份版面元素生成器
+// 上方: 終極奧義 領 展 / 域 開 DRIVE (超大字)
+// 左下: 1+0 (大字) 嘟嘟火車 (更大字框在火車頭) 1+0 (大字)
+// 右下: CS2 猥褻團 AW-PP+彈道+幾何結構 HErection+長方形子彈
+function createSanfangBackElement(card, isInteractive, moves) {
+  const container = document.createElement("div");
+  container.className = "sanfang-back-container";
+
+  const moveList = Array.isArray(moves) ? moves : (card.moves || []);
+  const moveDrive = moveList.find((m) => m && (m.name.includes("DRIVE") || m.name.includes("自爆") || m.key === "奧義" || m.key === "V")) || moveList[0] || { name: "終極奧義 DRIVE領域展開", damage: "∞", cooldownRemaining: 0 };
+  const moveDudu = moveList.find((m) => m && (m.name.includes("嘟嘟") || m.name.includes("火車") || m.key === "嘟嘟" || m.key === "F")) || moveList[1] || { name: "嘟嘟火車 1+0", damage: "即刻嘟死", cooldownRemaining: 0 };
+  const moveCs2 = moveList.find((m) => m && (m.name.includes("CS2") || m.name.includes("猥褻") || m.name.includes("干爆") || m.key === "CS2" || m.key === "G")) || moveList[2] || { name: "CS2猥褻彈道掃射", damage: "333333333", cooldownRemaining: 0 };
+
+  const canAct = isInteractive && !gameOver && playerHP > 0 && currentTurn === "player" && !(playerStatus.stunned || (playerStatus.stunnedTurns && playerStatus.stunnedTurns > 0));
+
+  const isDriveCooling = moveDrive && moveDrive.cooldownRemaining > 0;
+  const isDuduCooling = moveDudu && moveDudu.cooldownRemaining > 0;
+  const isCs2Cooling = moveCs2 && moveCs2.cooldownRemaining > 0;
+
+  const driveDisabled = !canAct || isDriveCooling ? "disabled" : "";
+  const duduDisabled = !canAct || isDuduCooling ? "disabled" : "";
+  const cs2Disabled = !canAct || isCs2Cooling ? "disabled" : "";
+
+  container.innerHTML = `
+    <!-- 上方區塊: 終極奧義 領 展 / 域 開 DRIVE (超大字) -->
+    <button type="button" class="sanfang-section-btn sanfang-top-section ${canAct && !isDriveCooling ? "is-clickable" : ""}" id="sanfangMoveDriveBtn" ${driveDisabled} title="${moveDrive.name} (傷害: ${moveDrive.damage})">
+      ${isDriveCooling ? `<span class="sanfang-cooling-badge">冷卻中 (${moveDrive.cooldownRemaining}局)</span>` : ""}
+      <div class="sanfang-ultimate-title">終極奧義</div>
+      <div class="sanfang-domain-grid">
+        <span class="domain-char char-ling">領</span>
+        <span class="domain-char char-zhan">展</span>
+        <span class="domain-char char-yu">域</span>
+        <span class="domain-char char-kai">開</span>
+      </div>
+      <div class="drive-huge-text">DRIVE</div>
+    </button>
+
+    <!-- 下方二等分區塊 (左下嘟嘟火車 1+0, 右下CS2猥褻團) -->
+    <div class="sanfang-bottom-row">
+      <!-- 左下方區塊: 1+0 / 嘟嘟火車 (框在火車頭) / 1+0 -->
+      <button type="button" class="sanfang-section-btn sanfang-bottom-left ${canAct && !isDuduCooling ? "is-clickable" : ""}" id="sanfangMoveDuduBtn" ${duduDisabled} title="${moveDudu.name} (傷害: ${moveDudu.damage})">
+        ${isDuduCooling ? `<span class="sanfang-cooling-badge">冷卻中 (${moveDudu.cooldownRemaining}局)</span>` : ""}
+        <div class="sanfang-big-num">1+0</div>
+        <div class="train-head-frame">
+          <span class="train-chimney-smoke">☁️</span>
+          <div class="dudu-train-huge-text">嘟嘟火車</div>
+          <div class="train-cowcatcher"></div>
+          <div class="train-wheels-row">
+            <span class="train-wheel"></span>
+            <span class="train-wheel"></span>
+            <span class="train-wheel"></span>
+          </div>
+        </div>
+        <div class="sanfang-big-num">1+0</div>
+      </button>
+
+      <!-- 右下方區塊: CS2 猥褻團 / AW-PP+彈道+幾何 / HErection+長方形子彈 -->
+      <button type="button" class="sanfang-section-btn sanfang-bottom-right ${canAct && !isCs2Cooling ? "is-clickable" : ""}" id="sanfangMoveCs2Btn" ${cs2Disabled} title="${moveCs2.name} (傷害: ${moveCs2.damage})">
+        ${isCs2Cooling ? `<span class="sanfang-cooling-badge">冷卻中 (${moveCs2.cooldownRemaining}局)</span>` : ""}
+        <div class="cs2-header-badge">
+          <span class="cs2-title">CS2</span>
+          <span class="weixie-title">猥褻團</span>
+        </div>
+        
+        <!-- AW-PP.jpg 縮圖 + 發光彈道軌跡 + 長方形在上兩球在右下左下幾何結構 -->
+        <div class="cs2-row cs2-awp-row">
+          <img src="AW-PP.jpg" class="sanfang-thumb-img" alt="AW-PP" />
+          <div class="awp-trajectory-beam">
+            <span class="trajectory-dash-line"></span>
+            <span class="trajectory-arrow">➔</span>
+          </div>
+          <div class="dick-geometry-container" title="長方形在上，球在右下與左下">
+            <div class="geo-rect-shaft"></div>
+            <div class="geo-balls-pair">
+              <div class="geo-ball ball-left"></div>
+              <div class="geo-ball ball-right"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HErection.jpg 縮圖 + 很多長方形子彈 -->
+        <div class="cs2-row cs2-herection-row">
+          <img src="HErection.jpg" class="sanfang-thumb-img" alt="HErection" />
+          <div class="bullets-barrage-container" title="密集長方形子彈陣列">
+            <span class="bullet-rect"></span>
+            <span class="bullet-rect"></span>
+            <span class="bullet-rect"></span>
+            <span class="bullet-rect"></span>
+            <span class="bullet-rect"></span>
+            <span class="bullet-rect"></span>
+            <span class="bullet-rect"></span>
+            <span class="bullet-rect"></span>
+          </div>
+        </div>
+      </button>
+    </div>
+  `;
+
+  if (canAct) {
+    const driveBtn = container.querySelector("#sanfangMoveDriveBtn");
+    if (driveBtn && !driveBtn.disabled) {
+      driveBtn.addEventListener("click", () => useMove(moveDrive));
+    }
+    const duduBtn = container.querySelector("#sanfangMoveDuduBtn");
+    if (duduBtn && !duduBtn.disabled) {
+      duduBtn.addEventListener("click", () => useMove(moveDudu));
+    }
+    const cs2Btn = container.querySelector("#sanfangMoveCs2Btn");
+    if (cs2Btn && !cs2Btn.disabled) {
+      cs2Btn.addEventListener("click", () => useMove(moveCs2));
+    }
+  }
+
+  return container;
+}
+
 // 剪刀石頭布 (Rock-Paper-Scissors) 命運對決系統
 function triggerRockPaperScissors(attackerSide, callback, options = {}) {
   const playerWinChance = typeof options.playerWinChance === "number" ? options.playerWinChance : null;
@@ -3816,6 +4234,14 @@ function renderMoves() {
     const dadikeMove = playerMoves.find((m) => m.name && m.name.includes("迪克拉繼承者之力")) || playerMoves[0] || { name: "迪克拉繼承者之力", cooldownRemaining: 0 };
     const isInteractive = !gameOver && playerHP > 0 && currentTurn === "player" && !(playerStatus.stunned || (playerStatus.stunnedTurns && playerStatus.stunnedTurns > 0));
     moveList.appendChild(createDadikeBackElement(activePlayerCard, isInteractive, dadikeMove));
+    return;
+  }
+
+  // 若當前卡牌為 三方勢力 (背面，終極奧義 3等份版面)
+  const isSanfangBackCard = activePlayerCard && activePlayerCard.name && activePlayerCard.name.includes("三方勢力") && activePlayerCard.name.includes("背面");
+  if (isSanfangBackCard) {
+    const isInteractive = !gameOver && playerHP > 0 && currentTurn === "player" && !(playerStatus.stunned || (playerStatus.stunnedTurns && playerStatus.stunnedTurns > 0));
+    moveList.appendChild(createSanfangBackElement(activePlayerCard, isInteractive, playerMoves));
     return;
   }
 
@@ -3970,6 +4396,13 @@ function renderOpponentMoves() {
     return;
   }
 
+  // 若對手當前卡牌為 三方勢力 (背面)
+  const isOppSanfangBack = opponentActiveCard && opponentActiveCard.name && opponentActiveCard.name.includes("三方勢力") && opponentActiveCard.name.includes("背面");
+  if (isOppSanfangBack) {
+    opponentMoveList.appendChild(createSanfangBackElement(opponentActiveCard, false, opponentMoves));
+    return;
+  }
+
   const isOppGeilao = opponentActiveCard && (opponentActiveCard.name.includes("給佬") || opponentActiveCard.name.includes("姜敦硯"));
 
   opponentMoves.forEach((move) => {
@@ -4031,7 +4464,22 @@ function renderOpponentMoves() {
 }
 
 function useMove(selectedMove) {
-  if (gameOver || playerHP <= 0 || opponentHP <= 0 || currentTurn !== "player") return;
+  if (gameOver || playerHP <= 0 || opponentHP <= 0) return;
+
+  // 🛡️ 階位禮讓硬核防禦：若我方階位高於對手，無論手速多快，在對手先攻出招前絕對嚴禁發招！（Tier 4 不用禮讓）
+  const pTier = getCardTier(activePlayerCard);
+  const oTier = getCardTier(opponentActiveCard);
+  if (pTier === 4) {
+    isWaitingForLowerTierFirstAttack = false; // Tier 4 不用讓對方先出招，直接掌控先攻發招
+  } else if (pTier > oTier && (isWaitingForLowerTierFirstAttack || currentTurn !== "player")) {
+    triggerScreenShake();
+    updateTurnBadge(`🔒【階位禮讓】我方階位高於對手！依戰鬥法則，必須先禮讓對手先攻！請等待對手攻擊完畢！`);
+    currentTurn = "opponent";
+    renderMoves();
+    return;
+  }
+
+  if (currentTurn !== "player") return;
 
   // 雙卡同場出招防護：若該卡牌本局已出過招，阻止重複發招
   if (playerStackedCard) {
@@ -4283,6 +4731,140 @@ function executePlayerMove(selectedMove) {
     }
   }
 
+  // 👑 Tier 4 終極超階牌 / Tier 2 超階牌 特異對決機制
+  const playerTier = getCardTier(activePlayerCard);
+  const oppTier = getCardTier(opponentActiveCard);
+
+  if (activePlayerCard && activePlayerCard.name && activePlayerCard.name.includes("三方勢力")) {
+    damage = 999999999;
+  }
+
+  // --- Tier 4 終極超階牌特異對決判定（代表直接獲勝、打不死、不用讓對方先出招） ---
+  if (playerTier === 4 || oppTier === 4) {
+    if (playerTier === 4 && oppTier < 4) {
+      selectedMove.cooldownRemaining = selectedMove.cooldown !== undefined ? selectedMove.cooldown : 0;
+      selectedMove.justUsed = true;
+      playSanfangMoveAnimation(selectedMove, false, () => {
+        triggerScreenShake();
+        updateTurnBadge(`👑🌌💥【三方勢力 (背面)】Tier 4 至尊神威爆發！【直接獲勝・打不死】！全場直接判勝！`);
+        opponentHP = 0;
+        opponentHandCards = []; // 對手全手牌直接蒸發
+        if (opponentStackedCard) opponentStackedCard = null;
+        renderMoves();
+        renderOpponentMoves();
+        updateBattleCardsVisual();
+        showBattleResult(true, "👑🌌💥【Tier 4 至尊神威】三方勢力 (背面) 領域展開！代表直接獲勝！取得全場總勝利！");
+      });
+      return;
+    }
+    if (playerTier < 4 && oppTier === 4) {
+      triggerScreenShake();
+      updateTurnBadge(`🛡️🌌✨ 對手【${opponentActiveCard.name}】身為 Tier 4 終極超階牌【打不死】！完全免疫我方一切攻擊與必殺！受到 0 點傷害！`);
+      selectedMove.cooldownRemaining = selectedMove.cooldown !== undefined ? selectedMove.cooldown : 0;
+      selectedMove.justUsed = true;
+      if (starter === "opponent") decrementCooldowns();
+      renderMoves();
+      renderOpponentMoves();
+      currentTurn = "opponent";
+      setTimeout(opponentTurn, 1000);
+      return;
+    }
+    if (playerTier === 4 && oppTier === 4) {
+      selectedMove.cooldownRemaining = selectedMove.cooldown !== undefined ? selectedMove.cooldown : 0;
+      selectedMove.justUsed = true;
+      playSanfangMoveAnimation(selectedMove, false, () => {
+        triggerScreenShake();
+        updateTurnBadge(`💥💥 Tier 4 宿命相碰！我方【${activePlayerCard.name}】先手引爆【${selectedMove.name}】！直接取得全場總勝利！`);
+        opponentHP = 0;
+        opponentHandCards = [];
+        if (opponentStackedCard) opponentStackedCard = null;
+        renderMoves();
+        renderOpponentMoves();
+        updateBattleCardsVisual();
+        showBattleResult(true, "💥💥 Tier 4 宿命相碰先手制勝！直接取得全場總勝利！");
+      });
+      return;
+    }
+  }
+
+  if (playerTier === 2 || oppTier === 2) {
+    // 1. 三方勢力 vs 覺醒合體牌（Tier 2 vs Tier 3）
+    if (playerTier === 2 && oppTier === 3) {
+      triggerScreenShake();
+      updateTurnBadge(`🛡️✨ 對手覺醒合體牌【${opponentActiveCard.name}】位階高於三方勢力，處於完全無敵狀態！三方勢力無法對其造成傷害！`);
+      selectedMove.cooldownRemaining = selectedMove.cooldown !== undefined ? selectedMove.cooldown : 0;
+      selectedMove.justUsed = true;
+      if (starter === "opponent") decrementCooldowns();
+      renderMoves();
+      renderOpponentMoves();
+      currentTurn = "opponent";
+      setTimeout(opponentTurn, 1000);
+      return;
+    }
+    if (playerTier === 3 && oppTier === 2) {
+      selectedMove.cooldownRemaining = selectedMove.cooldown !== undefined ? selectedMove.cooldown : 0;
+      selectedMove.justUsed = true;
+      if (starter === "opponent") decrementCooldowns();
+      playSanfangMoveAnimation(selectedMove, false, () => {
+        updateTurnBadge(`👑💥 覺醒合體牌神威！我方覺醒合體牌【${activePlayerCard.name}】位階凌駕於三方勢力之上，直接將對手【${opponentActiveCard.name}】瞬間抹殺！`);
+        opponentHP = 0;
+        handleOpponentCardDefeated();
+        renderMoves();
+        renderOpponentMoves();
+      });
+      return;
+    }
+
+    // 2. 三方勢力 vs 普通合體牌（Tier 2 vs Tier 1）
+    if (playerTier === 2 && oppTier === 1) {
+      selectedMove.cooldownRemaining = selectedMove.cooldown !== undefined ? selectedMove.cooldown : 0;
+      selectedMove.justUsed = true;
+      if (starter === "opponent") decrementCooldowns();
+      playSanfangMoveAnimation(selectedMove, false, () => {
+        updateTurnBadge(`👑💥【三方勢力】超階威壓！三方勢力位階高於普通合體牌，絕不進入剪刀石頭布！直接將對手【${opponentActiveCard.name}】瞬間抹殺！`);
+        opponentHP = 0;
+        handleOpponentCardDefeated();
+        renderMoves();
+        renderOpponentMoves();
+      });
+      return;
+    }
+    if (playerTier === 1 && oppTier === 2) {
+      damage = 11111;
+      updateTurnBadge(`🛡️【三方勢力】超階威壓！我方普通合體牌【${activePlayerCard.name}】的攻擊遭超階壓制削弱，僅能造成 11111 點微量傷害！不進入剪刀石頭布對決！`);
+      applyDamage("opponent", 11111, playerStatus, opponentStatus);
+      selectedMove.cooldownRemaining = selectedMove.cooldown !== undefined ? selectedMove.cooldown : 0;
+      selectedMove.justUsed = true;
+      if (starter === "opponent") decrementCooldowns();
+      if (playerGlitchTurns > 0) {
+        playerGlitchTurns--;
+        if (playerGlitchTurns === 0) {
+          updateTurnBadge("✨ 亂碼雜訊消散，我方卡牌字元與攻擊按鈕排列順序完全恢復正常！");
+        }
+      }
+      renderMoves();
+      renderOpponentMoves();
+      updateBattleCardsVisual();
+      updatePlayerInfo();
+      currentTurn = "opponent";
+      setTimeout(opponentTurn, 1000);
+      return;
+    }
+
+    // 3. 三方勢力 vs 三方勢力（Tier 2 vs Tier 2）
+    if (playerTier === 2 && oppTier === 2) {
+      selectedMove.cooldownRemaining = selectedMove.cooldown !== undefined ? selectedMove.cooldown : 0;
+      selectedMove.justUsed = true;
+      if (starter === "opponent") decrementCooldowns();
+      updateTurnBadge(`💥💥 三方勢力宿命相碰！我方【${activePlayerCard.name}】先手引爆【${selectedMove.name}】！直接將對手瞬間抹殺！`);
+      opponentHP = 0;
+      handleOpponentCardDefeated();
+      renderMoves();
+      renderOpponentMoves();
+      return;
+    }
+  }
+
   // 檢查是否為合體牌之間的世紀命運對決！
   const isPlayerDudu = activePlayerCard && activePlayerCard.name && activePlayerCard.name.includes("嘟嘟團合體");
   const isOppDriver = opponentActiveCard && opponentActiveCard.name && opponentActiveCard.name.includes("Driver") && opponentActiveCard.name.includes("合體");
@@ -4365,9 +4947,8 @@ function executePlayerMove(selectedMove) {
     return;
   }
 
-  // 黃楷程X大迪克XGay隊友 (背面) 旋轉飛彈 + 黃色華麗爆炸
-  const isPlayerHdgBack = (isPlayerHdg && activePlayerCard.name.includes("背面")) ||
-    (activePlayerCard && activePlayerCard.backCard && activePlayerCard.backCard.name && activePlayerCard.backCard.name.includes("黃楷程X大迪克XGay隊友"));
+  // 黃楷程X大迪克XGay隊友 僅限 (背面) 攻擊時觸發：旋轉飛彈 + 黃色華麗爆炸
+  const isPlayerHdgBack = Boolean(isPlayerHdg && (activePlayerCard.name.includes("背面") || activePlayerCard.name.includes("CS2猥褻團")));
   if (isPlayerHdgBack) {
     damage = 999999999;
     playHuangDiGayFlyingAnimation(false, () => {
@@ -4612,7 +5193,13 @@ function executePlayerMove(selectedMove) {
       if (playerStackedCard) {
         updateTurnBadge("👬✨【大迪克】Gay隊友已在場並肩出戰！造成 0 傷害！");
       } else {
-        const isGayCard = (c) => c && c.name && (c.name.includes("Gay隊友") || c.name.includes("gay隊友"));
+        const isGayCard = (c) =>
+          Boolean(
+            c &&
+            c.name &&
+            (c.name.includes("Gay隊友") || c.name.includes("gay隊友")) &&
+            !c.name.includes("X")
+          );
         const oppGayIdx = opponentHandCards.findIndex(isGayCard);
         if (oppGayIdx !== -1) opponentHandCards.splice(oppGayIdx, 1);
         const myGayIdx = playerHandCards.findIndex(isGayCard);
@@ -4750,7 +5337,8 @@ function executePlayerMove(selectedMove) {
       return;
     }
 
-    currentTurn = "player";
+    isWaitingForLowerTierFirstAttack = false; // 解除階位禮讓鎖定，對手低階位已完成先攻
+  currentTurn = "player";
     if (selectedMove.name === "往你嘴裡塞迪克") {
       updateTurnBadge("🐕🌭【林走狗】往對手嘴裡塞迪克！造成 500 傷害！對手被塞滿無法出招一局，我方連續出招！");
     } else {
@@ -4867,6 +5455,10 @@ function executePlayerMove(selectedMove) {
   setTimeout(opponentTurn, 1000);
 }
 
+function triggerOpponentTurn() {
+  setTimeout(opponentTurn, 1000);
+}
+
 function opponentTurn() {
   if (gameOver || opponentHP <= 0 || playerHP <= 0) return;
 
@@ -4885,7 +5477,8 @@ function opponentTurn() {
     }
     updateFieldStatusTags();
     if (starter === "player") decrementCooldowns();
-    currentTurn = "player";
+    isWaitingForLowerTierFirstAttack = false; // 解除階位禮讓鎖定，對手低階位已完成先攻
+  currentTurn = "player";
     const remainNotice = opponentStatus.stunnedTurns > 0 ? `（對手還剩 ${opponentStatus.stunnedTurns} 局不能出招）` : "";
     updateTurnBadge(`對手被封鎖停止發招一局！${remainNotice}輪到我方`);
     renderMoves();
@@ -4896,10 +5489,10 @@ function opponentTurn() {
   const isOppGeilao = opponentActiveCard && (opponentActiveCard.name.includes("給佬") || opponentActiveCard.name.includes("姜敦硯"));
   let availableMoves = opponentMoves.filter((m) => {
     if (m.name && m.name.includes("召喚gay隊友") && opponentStackedCard) return false; // 若已有副位卡牌，電腦不再重複召喚
-    if (m.cooldownRemaining > 0) return false;
+    if ((m.cooldownRemaining || 0) > 0) return false;
     const isM1 = m.key === "M1" || m.key === "M1招" || (m.name && m.name.includes("靠近"));
     if (isM1) return true;
-    return m.unlockRemaining === 0;
+    return (m.unlockRemaining || 0) === 0;
   });
   if (isOppGeilao && !opponentGeilaoApproached) {
     availableMoves = availableMoves.filter((m) => m.key === "M1" || m.key === "M1招" || (m.name && m.name.includes("靠近")));
@@ -4913,7 +5506,8 @@ function opponentTurn() {
     if (starter === "player") {
       decrementCooldowns();
     }
-    currentTurn = "player";
+    isWaitingForLowerTierFirstAttack = false; // 解除階位禮讓鎖定，對手低階位已完成先攻
+  currentTurn = "player";
     playerDualActions.card1Done = false;
     playerDualActions.card2Done = false;
     const oppName = opponentActiveCard ? opponentActiveCard.name : "對手";
@@ -4965,7 +5559,13 @@ function executeOpponentMove(move) {
       if (opponentStackedCard) {
         updateTurnBadge("👬✨ 對手【大迪克】Gay隊友已在場並肩出戰！造成 0 點傷害。");
       } else {
-        const isGayCard = (c) => c && c.name && (c.name.includes("Gay隊友") || c.name.includes("gay隊友"));
+        const isGayCard = (c) =>
+          Boolean(
+            c &&
+            c.name &&
+            (c.name.includes("Gay隊友") || c.name.includes("gay隊友")) &&
+            !c.name.includes("X")
+          );
         const myGayIdx = playerHandCards.findIndex(isGayCard);
         if (myGayIdx !== -1) playerHandCards.splice(myGayIdx, 1);
         const oppGayIdx = opponentHandCards.findIndex(isGayCard);
@@ -4994,7 +5594,8 @@ function executeOpponentMove(move) {
       move.cooldownRemaining = 2;
       move.justUsed = true;
       if (starter === "player") decrementCooldowns();
-      currentTurn = "player";
+      isWaitingForLowerTierFirstAttack = false; // 解除階位禮讓鎖定，對手低階位已完成先攻
+  currentTurn = "player";
       renderMoves();
       renderOpponentMoves();
       updateBattleCardsVisual();
@@ -5027,7 +5628,8 @@ function executeOpponentMove(move) {
             handlePlayerCardDefeated();
             return;
           }
-          currentTurn = "player";
+          isWaitingForLowerTierFirstAttack = false; // 解除階位禮讓鎖定，對手低階位已完成先攻
+  currentTurn = "player";
           renderMoves();
           renderOpponentMoves();
         });
@@ -5062,7 +5664,8 @@ function executeOpponentMove(move) {
                 handlePlayerCardDefeated();
                 return;
               }
-              currentTurn = "player";
+              isWaitingForLowerTierFirstAttack = false; // 解除階位禮讓鎖定，對手低階位已完成先攻
+  currentTurn = "player";
               renderMoves();
               renderOpponentMoves();
             });
@@ -5079,7 +5682,8 @@ function executeOpponentMove(move) {
       }
       updateFieldStatusTags();
       updateTurnBadge("🌀 對手【雷切小弟弟】施展 G 招！我方卡牌與所有招式字元全數陷入亂碼一局，按鍵排列錯位！");
-      currentTurn = "player";
+      isWaitingForLowerTierFirstAttack = false; // 解除階位禮讓鎖定，對手低階位已完成先攻
+  currentTurn = "player";
       renderMoves();
       renderOpponentMoves();
       return;
@@ -5106,7 +5710,8 @@ function executeOpponentMove(move) {
           opponentGlitchTurns--;
           if (opponentGlitchTurns === 0) removeGlitchEffectFromTarget("opponent");
         }
-        currentTurn = "player";
+        isWaitingForLowerTierFirstAttack = false; // 解除階位禮讓鎖定，對手低階位已完成先攻
+  currentTurn = "player";
         renderMoves();
         return;
       } else if (move.key === "M1" && move.name === "腳切") {
@@ -5164,6 +5769,138 @@ function executeOpponentMove(move) {
       }
       if (sm.includes("減半")) {
         playerStatus.damageHalf = true;
+      }
+    }
+
+    // 👑 Tier 4 終極超階牌 / Tier 2 超階牌 特異對決機制
+    const playerTier = getCardTier(activePlayerCard);
+    const oppTier = getCardTier(opponentActiveCard);
+
+    if (opponentActiveCard && opponentActiveCard.name && opponentActiveCard.name.includes("三方勢力")) {
+      damage = 999999999;
+    }
+
+    // --- Tier 4 終極超階牌特異對決判定（代表直接獲勝、打不死、不用讓對方先出招） ---
+    if (playerTier === 4 || oppTier === 4) {
+      if (oppTier === 4 && playerTier < 4) {
+        move.cooldownRemaining = move.cooldown !== undefined ? move.cooldown : 0;
+        move.justUsed = true;
+        playSanfangMoveAnimation(move, true, () => {
+          updateTurnBadge(`👑🌌💥 對手【${opponentActiveCard.name}】Tier 4 至尊神威爆發！【直接獲勝・打不死】！對手直接取得全場勝利！`);
+          playerHP = 0;
+          playerHandCards = [];
+          if (playerStackedCard) playerStackedCard = null;
+          renderMoves();
+          renderOpponentMoves();
+          updateBattleCardsVisual();
+          showBattleResult(false, "對手 Tier 4 三方勢力(背面) 降臨！全場直接判負！");
+        });
+        return;
+      }
+      if (oppTier < 4 && playerTier === 4) {
+        triggerScreenShake();
+        updateTurnBadge(`🛡️🌌✨ 我方【${activePlayerCard.name}】身為 Tier 4 終極超階牌【打不死】！完全免疫對手一切傷害與必殺！受到 0 點傷害！`);
+        move.cooldownRemaining = move.cooldown !== undefined ? move.cooldown : 0;
+        move.justUsed = true;
+        if (starter === "player") decrementCooldowns();
+        renderMoves();
+        renderOpponentMoves();
+        isWaitingForLowerTierFirstAttack = false; // 解除階位禮讓鎖定，對手低階位已完成先攻
+        currentTurn = "player";
+        checkTurnStart();
+        return;
+      }
+      if (oppTier === 4 && playerTier === 4) {
+        move.cooldownRemaining = move.cooldown !== undefined ? move.cooldown : 0;
+        move.justUsed = true;
+        playSanfangMoveAnimation(move, true, () => {
+          updateTurnBadge(`💥💥 Tier 4 宿命相碰！對手【${opponentActiveCard.name}】先手引爆【${move.name}】！直接取得全場勝利！`);
+          playerHP = 0;
+          playerHandCards = [];
+          if (playerStackedCard) playerStackedCard = null;
+          renderMoves();
+          renderOpponentMoves();
+          updateBattleCardsVisual();
+          showBattleResult(false, "Tier 4 宿命相碰對手先手制勝！戰鬥失敗！");
+        });
+        return;
+      }
+    }
+
+    if (playerTier === 2 || oppTier === 2) {
+      // 1. 三方勢力 vs 覺醒合體牌（Tier 2 vs Tier 3）
+      if (oppTier === 2 && playerTier === 3) {
+        triggerScreenShake();
+        updateTurnBadge(`🛡️✨ 我方覺醒合體牌【${activePlayerCard.name}】位階高於三方勢力，處於完全無敵狀態！對手三方勢力無法對我方造成傷害！`);
+        move.cooldownRemaining = move.cooldown !== undefined ? move.cooldown : 0;
+        move.justUsed = true;
+        if (starter === "player") decrementCooldowns();
+        renderMoves();
+        renderOpponentMoves();
+        isWaitingForLowerTierFirstAttack = false; // 解除階位禮讓鎖定，對手低階位已完成先攻
+        currentTurn = "player";
+        checkTurnStart();
+        return;
+      }
+      if (oppTier === 3 && playerTier === 2) {
+        move.cooldownRemaining = move.cooldown !== undefined ? move.cooldown : 0;
+        move.justUsed = true;
+        if (starter === "player") decrementCooldowns();
+        playSanfangMoveAnimation(move, true, () => {
+          updateTurnBadge(`👑💥 覺醒合體牌神威！對手覺醒合體牌【${opponentActiveCard.name}】位階凌駕於三方勢力之上，直接將我方【${activePlayerCard.name}】瞬間抹殺！`);
+          playerHP = 0;
+          handlePlayerCardDefeated();
+          renderMoves();
+          renderOpponentMoves();
+        });
+        return;
+      }
+
+      // 2. 三方勢力 vs 普通合體牌（Tier 2 vs Tier 1）
+      if (oppTier === 2 && playerTier === 1) {
+        move.cooldownRemaining = move.cooldown !== undefined ? move.cooldown : 0;
+        move.justUsed = true;
+        if (starter === "player") decrementCooldowns();
+        playSanfangMoveAnimation(move, true, () => {
+          updateTurnBadge(`👑💥 對手【三方勢力】超階威壓！三方勢力位階高於普通合體牌，絕不進入剪刀石頭布！直接將我方【${activePlayerCard.name}】瞬間抹殺！`);
+          playerHP = 0;
+          handlePlayerCardDefeated();
+          renderMoves();
+          renderOpponentMoves();
+        });
+        return;
+      }
+      if (oppTier === 1 && playerTier === 2) {
+        damage = 11111;
+        updateTurnBadge(`🛡️【三方勢力】超階威壓！對手普通合體牌【${opponentActiveCard.name}】的攻擊遭超階壓制削弱，僅能對我方造成 11111 點微量傷害！不進入剪刀石頭布對決！`);
+        applyDamage("player", 11111, opponentStatus, playerStatus);
+        move.cooldownRemaining = move.cooldown !== undefined ? move.cooldown : 0;
+        move.justUsed = true;
+        if (starter === "player") decrementCooldowns();
+        if (opponentGlitchTurns > 0) {
+          opponentGlitchTurns--;
+        }
+        renderMoves();
+        renderOpponentMoves();
+        updateBattleCardsVisual();
+        updatePlayerInfo();
+        isWaitingForLowerTierFirstAttack = false; // 解除階位禮讓鎖定，對手低階位已完成先攻
+  currentTurn = "player";
+        checkTurnStart();
+        return;
+      }
+
+      // 3. 三方勢力 vs 三方勢力（Tier 2 vs Tier 2）
+      if (oppTier === 2 && playerTier === 2) {
+        move.cooldownRemaining = move.cooldown !== undefined ? move.cooldown : 0;
+        move.justUsed = true;
+        if (starter === "player") decrementCooldowns();
+        updateTurnBadge(`💥💥 三方勢力宿命相碰！對手【${opponentActiveCard.name}】先手引爆【${move.name}】！直接將我方瞬間抹殺！`);
+        playerHP = 0;
+        handlePlayerCardDefeated();
+        renderMoves();
+        renderOpponentMoves();
+        return;
       }
     }
 
@@ -5249,9 +5986,8 @@ function executeOpponentMove(move) {
       return;
     }
 
-    // 對手 黃楷程X大迪克XGay隊友 (背面) 旋轉飛彈 + 黃色華麗爆炸
-    const isOppHdgBack = (isOppHdg && opponentActiveCard.name.includes("背面")) ||
-      (opponentActiveCard && opponentActiveCard.backCard && opponentActiveCard.backCard.name && opponentActiveCard.backCard.name.includes("黃楷程X大迪克XGay隊友"));
+    // 對手 黃楷程X大迪克XGay隊友 僅限 (背面) 攻擊時觸發：旋轉飛彈 + 黃色華麗爆炸
+    const isOppHdgBack = Boolean(isOppHdg && (opponentActiveCard.name.includes("背面") || opponentActiveCard.name.includes("CS2猥褻團")));
     if (isOppHdgBack) {
       damage = 999999999;
       playHuangDiGayFlyingAnimation(true, () => {
@@ -5290,7 +6026,8 @@ function executeOpponentMove(move) {
             handlePlayerCardDefeated();
             return;
           }
-          currentTurn = "player";
+          isWaitingForLowerTierFirstAttack = false; // 解除階位禮讓鎖定，對手低階位已完成先攻
+  currentTurn = "player";
           renderMoves();
           renderOpponentMoves();
         });
@@ -5609,7 +6346,8 @@ function executeOpponentMove(move) {
               handlePlayerCardDefeated();
               return;
             }
-            currentTurn = "player";
+            isWaitingForLowerTierFirstAttack = false; // 解除階位禮讓鎖定，對手低階位已完成先攻
+  currentTurn = "player";
             renderMoves();
             renderOpponentMoves();
           });
@@ -5668,6 +6406,7 @@ function executeOpponentMove(move) {
     }
   }
 
+  isWaitingForLowerTierFirstAttack = false; // 解除階位禮讓鎖定，對手低階位已完成先攻
   currentTurn = "player";
   playerDualActions.card1Done = false;
   playerDualActions.card2Done = false;
@@ -5740,7 +6479,8 @@ function handleOpponentCardDefeated() {
     renderOpponentMoves();
     setTimeout(() => {
       playOpponentNextCard();
-      currentTurn = "player";
+      isWaitingForLowerTierFirstAttack = false; // 解除階位禮讓鎖定，對手低階位已完成先攻
+  currentTurn = "player";
       updateTurnBadge("對手新卡牌已上陣！輪到我方回合");
       renderMoves();
     }, 1200);
@@ -5988,6 +6728,18 @@ function parseDamageValue(damageStr) {
 
 function applyDamage(target, amount, attackerStatus, defenderStatus) {
   let finalDamage = amount;
+
+  // Tier 4（三方勢力背面）至尊神權：【打不死】！受到任何傷害強制為 0，絕對不死！
+  if (target === "player" && getCardTier(activePlayerCard) === 4) {
+    triggerScreenShake();
+    updateTurnBadge("🛡️🌌✨【三方勢力 (背面)】身為 Tier 4 終極至尊牌【打不死】！完全免疫對手一切傷害與必殺！受到 0 點傷害！");
+    return;
+  }
+  if (target === "opponent" && getCardTier(opponentActiveCard) === 4) {
+    triggerScreenShake();
+    updateTurnBadge("🛡️🌌✨ 對手【三方勢力 (背面)】身為 Tier 4 終極至尊牌【打不死】！完全免疫我方一切傷害！造成 0 點傷害！");
+    return;
+  }
 
   // 完全無敵防護檢驗（除非對手也為進化翻面後的 Driver 團合體牌）
   if (target === "player") {
@@ -6724,12 +7476,14 @@ function updateLivePreview() {
     const isDuduCard = Boolean(targetCard.name && targetCard.name.includes("嘟嘟團合體") && (!previewShowingBack && !targetCard.name.includes("背面")));
     const isDuduBackCard = Boolean(targetCard.name && targetCard.name.includes("嘟嘟團合體") && (previewShowingBack || targetCard.name.includes("背面")));
     const isDadikeBackCard = Boolean(targetCard.name && targetCard.name.includes("大迪克") && (previewShowingBack || targetCard.name.includes("背面")));
+    const isSanfangBackCard = Boolean(targetCard.name && targetCard.name.includes("三方勢力") && (previewShowingBack || targetCard.name.includes("背面")));
     const previewCardEl = document.querySelector("#editorPreviewCard");
     if (previewCardEl) {
       previewCardEl.classList.toggle("is-poster-mode", isPosterCard);
       previewCardEl.classList.toggle("is-dudu-mode", isDuduCard);
       previewCardEl.classList.toggle("is-dudu-back-mode", isDuduBackCard);
       previewCardEl.classList.toggle("is-dadike-back-mode", isDadikeBackCard);
+      previewCardEl.classList.toggle("is-sanfang-back-mode", isSanfangBackCard);
     }
     if (isPosterCard) {
       previewMoveList.appendChild(createDriverPosterElement(targetCard));
@@ -6745,13 +7499,16 @@ function updateLivePreview() {
       const dadikeMove = (targetCard.moves && targetCard.moves[0]) || { name: "迪克拉繼承者之力", cooldownRemaining: 0 };
       previewMoveList.appendChild(createDadikeBackElement(targetCard, false, dadikeMove));
       return;
+    } else if (isSanfangBackCard) {
+      previewMoveList.appendChild(createSanfangBackElement(targetCard, false, targetCard.moves));
+      return;
     }
 
     const moves = targetCard.moves || [];
     moves.forEach((move) => {
       const item = document.createElement("div");
       const isUltimateDrive = move.name.includes("DRIVE") || move.key === "一起";
-      const isGayCard = Boolean(targetCard && targetCard.name && (targetCard.name.includes("Gay隊友") || targetCard.name.includes("gay隊友")));
+      const isGayCard = Boolean(targetCard && targetCard.name && (targetCard.name.includes("Gay隊友") || targetCard.name.includes("gay隊友")) && !targetCard.name.includes("X"));
       const isBig = isGayCard && (move.isBigMove || move.key === "G" || (move.name && move.name.includes("三角洲")));
       const isTiny = isGayCard && (move.isTinyMove || move.key === "0" || (move.name && move.name.includes("非洲之心")));
       let extraClass = "";
